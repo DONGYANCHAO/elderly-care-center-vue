@@ -1,10 +1,20 @@
 <template>
-  <nav>
-    <router-link to="/">Home</router-link> |
-    <router-link to="/about">About</router-link>
-  </nav>
-  <router-view/>
+  <div class="container">
+ 
+    
+
+    <el-main>
+      <router-view></router-view>
+    </el-main>
+  </div>
+  
 </template>
+
+<script>
+export default {
+  name: 'App',
+}
+</script>
 
 <style>
 #app {
@@ -22,6 +32,7 @@ nav {
 nav a {
   font-weight: bold;
   color: #2c3e50;
+  margin: 0 10px;
 }
 
 nav a.router-link-exact-active {

@@ -1,19 +1,24 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
-import HomeView from '../views/nurse/HomeView.vue'
 
 const routes = [
   {
-    path: '/',
-    name: 'home',
-    component: HomeView
+    path: '/login',
+    name: 'login',
+    component: () => import('@/components/login.vue')
   },
   {
-    path: '/about',
-    name: 'about',
-    // route level code-splitting
-    // this generates a separate chunk (about.[hash].js) for this route
-    // which is lazy-loaded when the route is visited.
-    component: () => import(/* webpackChunkName: "about" */ '../views/admin/AboutView.vue')
+    path: '/register',
+    name: 'register',
+    component: () => import('@/components/register.vue')
+  },
+  // {
+  //   path: '/header', 
+  //   name: 'header', 
+  //   component: () => import('@/components/Header.vue')
+  // },
+  {
+    path: '/', // 添加根路径
+    redirect: '/login' // 默认重定向到登录页面
   }
 ]
 
@@ -21,5 +26,10 @@ const router = createRouter({
   history: createWebHashHistory(),
   routes
 })
+
+// 确保路由实例被正确导出
+router.beforeEach((to, from, next) => {
+  next(); // 确保路由可以跳转
+});
 
 export default router

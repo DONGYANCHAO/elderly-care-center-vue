@@ -1,4 +1,4 @@
-# vue3-yiyangcenter
+# yiyangcenter
 
 ## Project setup
 ```
