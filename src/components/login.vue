@@ -21,7 +21,9 @@
   </template>
   
   <script>
+  import axios from 'axios';
   export default {
+    
     data() {
       return {
         username: '',
@@ -32,7 +34,21 @@
     methods: {
       login() {
         // 登录逻辑
-        console.log('登录信息:', this.username, this.password, this.role);
+        // console.log('登录信息:', this.username, this.password, this.role);
+        axios.post('http://localhost:9000/admin/login', {
+          username: this.username,
+          password: this.password,
+          roleType: this.role
+        })
+        .then(response => {
+          console.log(response.data);
+          // 登录成功后跳转到首页
+          // this.$router.push('/');
+          console.log("登陆成功")
+        })
+        .catch(error => {
+          console.log(error);
+        })
       }
     }
   };
