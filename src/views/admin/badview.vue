@@ -38,7 +38,9 @@
           <div class="bed-info">
             <div v-for="bed in room.beds" :key="bed.id" class="bed-item">
               <span>床位号: {{ bed.bedNumber }}</span>
-              <span>状态: {{ bed.status === 1 ? '已占用' : '空闲' }}</span>
+              <span :style="{ color: bed.status === 1 ? 'red' : 'green' }">
+                状态: {{ bed.status === 1 ? '已占用' : '空闲' }}
+              </span>
             </div>
           </div>
         </el-card>

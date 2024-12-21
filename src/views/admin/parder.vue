@@ -30,19 +30,20 @@
             <el-menu-item-group >
               <el-menu-item index="/client">入住登记</el-menu-item>
             </el-menu-item-group>
-
           </el-sub-menu>
-          <el-menu-item-group>
+          <el-sub-menu index="2">
+            <template #title>
+              <i class="el-icon-location"></i>
+              <span>床位管理</span>
+            </template>
+            <el-menu-item-group>
                 <el-menu-item index="/badview">床位示意图</el-menu-item>
             </el-menu-item-group>
-          <el-menu-item index="3" disabled>
-            <i class="el-icon-document"></i>
-            <template #title>导航三</template>
-          </el-menu-item>
-          <el-menu-item index="4">
-            <i class="el-icon-setting"></i>
-            <template #title>导航四</template>
-          </el-menu-item>
+            <el-menu-item-group>
+                <el-menu-item index="/badcontroller">床位管理</el-menu-item>
+            </el-menu-item-group>
+          </el-sub-menu>
+          
         </el-menu>
       </el-aside>
 
