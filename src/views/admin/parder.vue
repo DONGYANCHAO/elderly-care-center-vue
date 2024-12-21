@@ -19,26 +19,22 @@
           <el-sub-menu index="1">
             <template #title>
               <i class="el-icon-location"></i>
-              <span>导航一</span>
+              <span>用户管理</span>
             </template>
             <el-menu-item-group>
-                <el-menu-item index="/outingrecord">外出登记表</el-menu-item>
+                <el-menu-item index="/outingrecord">外出登记</el-menu-item>
             </el-menu-item-group>
-            <el-menu-item-group title="退住登记">
-              <el-menu-item index="/withdrawalrecord">退住登记表</el-menu-item>
+            <el-menu-item-group>
+              <el-menu-item index="/withdrawalrecord">退住登记</el-menu-item>
             </el-menu-item-group>
-            <el-menu-item-group title="入住登记">
-              <el-menu-item index="/client">入住登记表</el-menu-item>
+            <el-menu-item-group >
+              <el-menu-item index="/client">入住登记</el-menu-item>
             </el-menu-item-group>
-            <el-sub-menu index="1-4">
-              <template #title>选项4</template>
-              <el-menu-item index="1-4-1">选项1</el-menu-item>
-            </el-sub-menu>
+
           </el-sub-menu>
-          <el-menu-item index="2">
-            <i class="el-icon-menu"></i>
-            <template #title>导航二</template>
-          </el-menu-item>
+          <el-menu-item-group>
+                <el-menu-item index="/badview">床位示意图</el-menu-item>
+            </el-menu-item-group>
           <el-menu-item index="3" disabled>
             <i class="el-icon-document"></i>
             <template #title>导航三</template>

@@ -19,23 +19,31 @@ const routes = [
       {
         path: '/withdrawalrecord',
         name: 'withdrawalrecord', 
-        component: () => import('@/views/admin/withdrawalrecord.vue')
+        component: () => import('@/views/admin/withdrawalrecord.vue'),
+        meta: { dict: { type: {} } } // 添加 dict type 元数据
       },
       {
         path: '/client',
         name: 'client', 
-        component: () => import('@/views/admin/client.vue')
+        component: () => import('@/views/admin/client.vue'),
+        meta: { dict: { type: {} } } // 添加 dict type 元数据
+      },
+      {
+        path: '/badview',
+        name: 'badview', 
+        component: () => import('@/views/admin/badview.vue'),
       },
       {
         path: '/outingrecord',
         name: 'outingrecord', 
-        component: () => import('@/views/admin/outingrecord.vue')
+        component: () => import('@/views/admin/outingrecord.vue'),
+        meta: { dict: { type: {} } } // 添加 dict type 元数据
       }
     ]
   },
   {
     path: '/',
-    redirect: '/login' // 修改重定向路径为登录页面
+    redirect: '/login'
   }
 ]
 
@@ -44,7 +52,6 @@ const router = createRouter({
   routes
 })
 
-// 关闭登录校验
 router.beforeEach((to, from, next) => {
   next();
 });
