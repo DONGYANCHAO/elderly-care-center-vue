@@ -1,0 +1,203 @@
+<template>
+  <div class="layout">
+    <el-container>
+      <el-aside width="240px" class="sidebar">
+        <div class="logo">
+          <img src="" alt="logo" class="logo-img"/>
+          <span class="logo-text">医院管理系统</span>
+        </div>
+        <el-menu
+          default-active="2"
+          class="el-menu-vertical-demo"
+          @open="handleOpen"
+          @close="handleClose"
+          background-color="#001529"
+          text-color="#fff"
+          active-text-color="#409EFF"
+          :collapse-transition="false"
+          router>
+          <el-sub-menu index="1">
+            <template #title>
+              <i class="el-icon-location"></i>
+              <span>导航一</span>
+            </template>
+            <el-menu-item-group>
+              <template #title>
+                <el-menu-item index="/outingrecord">外出登记表</el-menu-item>
+              </template>
+            </el-menu-item-group>
+            <el-menu-item-group title="分组2">
+              <el-menu-item index="1-3">选项3</el-menu-item>
+            </el-menu-item-group>
+            <el-sub-menu index="1-4">
+              <template #title>选项4</template>
+              <el-menu-item index="1-4-1">选项1</el-menu-item>
+            </el-sub-menu>
+          </el-sub-menu>
+          <el-menu-item index="2">
+            <i class="el-icon-menu"></i>
+            <template #title>导航二</template>
+          </el-menu-item>
+          <el-menu-item index="3" disabled>
+            <i class="el-icon-document"></i>
+            <template #title>导航三</template>
+          </el-menu-item>
+          <el-menu-item index="4">
+            <i class="el-icon-setting"></i>
+            <template #title>导航四</template>
+          </el-menu-item>
+        </el-menu>
+      </el-aside>
+
+      <el-container>
+        <!-- 顶部导航栏 -->
+        <el-header height="64px" class="header">
+          <div class="nav-left">
+            <el-button type="text" class="toggle-btn">
+              <i class="el-icon-menu"></i>
+            </el-button>
+            <el-breadcrumb separator="/">
+              <el-breadcrumb-item>首页</el-breadcrumb-item>
+              <el-breadcrumb-item>当前页面</el-breadcrumb-item>
+            </el-breadcrumb>
+          </div>
+          <div class="nav-right">
+            <el-input
+              placeholder="搜索..."
+              prefix-icon="el-icon-search"
+              size="small"
+              class="search-input"
+            />
+            <el-dropdown>
+              <span class="user-info">
+                <el-avatar size="small" src=""></el-avatar>
+                <span>用户名</span>
+              </span>
+              <template #dropdown>
+                <el-dropdown-menu>
+                  <el-dropdown-item>个人中心</el-dropdown-item>
+                  <el-dropdown-item>退出登录</el-dropdown-item>
+                </el-dropdown-menu>
+              </template>
+            </el-dropdown>
+          </div>
+        </el-header>
+
+        <!-- 主要内容区域 -->
+        <el-main>
+          <router-view v-slot="{ Component }">
+            <keep-alive>
+              <component :is="Component" />
+            </keep-alive>
+          </router-view>
+        </el-main>
+      </el-container>
+    </el-container>
+  </div>
+</template>
+
+<script setup>
+import { ref } from 'vue'
+
+const openSubmenu = ref('')
+
+const handleOpen = (key, keyPath) => {
+  console.log(key, keyPath)
+}
+
+const handleClose = (key, keyPath) => {
+  console.log(key, keyPath)
+}
+</script>
+
+<style scoped>
+.layout {
+  min-height: 100vh;
+  position: relative;
+}
+
+.sidebar {
+  background-color: #001529;
+  color: #fff;
+  height: 100vh;
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+}
+
+.logo {
+  text-align: center;
+  padding: 16px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  background-color: #002140;
+}
+
+.logo-img {
+  width: 32px;
+  height: 32px;
+  margin-right: 12px;
+}
+
+.logo-text {
+  color: #fff;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.el-header {
+  background-color: #fff;
+  padding: 0 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 1px 4px rgba(0,21,41,.08);
+  position: fixed;
+  width: calc(100% - 240px);
+  right: 0;
+  top: 0;
+  z-index: 2;
+}
+
+.nav-left {
+  display: flex;
+  align-items: center;
+}
+
+.toggle-btn {
+  font-size: 18px;
+  margin-right: 20px;
+  padding: 0;
+}
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.search-input {
+  width: 200px;
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.el-main {
+  background-color: #f0f2f5;
+  padding: 24px;
+  margin-left: 240px;
+  margin-top: 64px;
+}
+
+.el-menu {
+  border-right: none;
+}
+</style>

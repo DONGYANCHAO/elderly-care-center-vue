@@ -11,11 +11,17 @@ const routes = [
     name: 'register',
     component: () => import('@/components/register.vue')
   },
-  // {
-  //   path: '/header', 
-  //   name: 'header', 
-  //   component: () => import('@/components/Header.vue')
-  // },
+  {
+    path: '/parder', 
+    name: 'parder', 
+    component: () => import('@/views/admin/parder.vue'),
+  },
+      {
+        path: '/outingrecord',
+        name: 'outingrecord',
+        component: () => import("@/views/admin/outingrecord.vue")
+      },
+  
   {
     path: '/', // 添加根路径
     redirect: '/login' // 默认重定向到登录页面
