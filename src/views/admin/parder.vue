@@ -3,7 +3,7 @@
     <el-container>
       <el-aside width="240px" class="sidebar">
         <div class="logo">
-          <img src="" alt="logo" class="logo-img"/>
+          <img src="path/to/logo.png" alt="logo" class="logo-img"/>
           <span class="logo-text">医院管理系统</span>
         </div>
         <el-menu
@@ -22,12 +22,13 @@
               <span>导航一</span>
             </template>
             <el-menu-item-group>
-              <template #title>
                 <el-menu-item index="/outingrecord">外出登记表</el-menu-item>
-              </template>
             </el-menu-item-group>
-            <el-menu-item-group title="分组2">
-              <el-menu-item index="1-3">选项3</el-menu-item>
+            <el-menu-item-group title="退住登记">
+              <el-menu-item index="/withdrawalrecord">退住登记表</el-menu-item>
+            </el-menu-item-group>
+            <el-menu-item-group title="入住登记">
+              <el-menu-item index="/client">入住登记表</el-menu-item>
             </el-menu-item-group>
             <el-sub-menu index="1-4">
               <template #title>选项4</template>
@@ -70,7 +71,7 @@
             />
             <el-dropdown>
               <span class="user-info">
-                <el-avatar size="small" src=""></el-avatar>
+                <el-avatar size="small" src="path/to/avatar.png"></el-avatar>
                 <span>用户名</span>
               </span>
               <template #dropdown>
@@ -96,17 +97,28 @@
   </div>
 </template>
 
-<script setup>
+<script>
 import { ref } from 'vue'
 
-const openSubmenu = ref('')
+export default {
+  name: 'Parder',
+  setup() {
+    const openSubmenu = ref('')
 
-const handleOpen = (key, keyPath) => {
-  console.log(key, keyPath)
-}
+    const handleOpen = (key, keyPath) => {
+      console.log(key, keyPath)
+    }
 
-const handleClose = (key, keyPath) => {
-  console.log(key, keyPath)
+    const handleClose = (key, keyPath) => {
+      console.log(key, keyPath)
+    }
+
+    return {
+      openSubmenu,
+      handleOpen,
+      handleClose
+    }
+  }
 }
 </script>
 

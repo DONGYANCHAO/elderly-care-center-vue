@@ -3,7 +3,7 @@ import { createRouter, createWebHashHistory } from 'vue-router'
 const routes = [
   {
     path: '/login',
-    name: 'login',
+    name: 'login', 
     component: () => import('@/components/login.vue')
   },
   {
@@ -12,19 +12,30 @@ const routes = [
     component: () => import('@/components/register.vue')
   },
   {
-    path: '/parder', 
-    name: 'parder', 
+    path: '/parder',
+    name: 'parder',
     component: () => import('@/views/admin/parder.vue'),
-  },
+    children: [
+      {
+        path: '/withdrawalrecord',
+        name: 'withdrawalrecord', 
+        component: () => import('@/views/admin/withdrawalrecord.vue')
+      },
+      {
+        path: '/client',
+        name: 'client', 
+        component: () => import('@/views/admin/client.vue')
+      },
       {
         path: '/outingrecord',
-        name: 'outingrecord',
-        component: () => import("@/views/admin/outingrecord.vue")
-      },
-  
+        name: 'outingrecord', 
+        component: () => import('@/views/admin/outingrecord.vue')
+      }
+    ]
+  },
   {
-    path: '/', // 添加根路径
-    redirect: '/login' // 默认重定向到登录页面
+    path: '/',
+    redirect: '/login' // 修改重定向路径为登录页面
   }
 ]
 
@@ -33,9 +44,9 @@ const router = createRouter({
   routes
 })
 
-// 确保路由实例被正确导出
+// 关闭登录校验
 router.beforeEach((to, from, next) => {
-  next(); // 确保路由可以跳转
+  next();
 });
 
 export default router
