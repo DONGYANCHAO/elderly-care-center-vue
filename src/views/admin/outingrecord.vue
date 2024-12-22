@@ -1,18 +1,18 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="Id" prop="id">
+      <el-form-item label="客户姓名" prop="name">
         <el-input
-          v-model="queryParams.id"
-          placeholder="请输入Id"
+          v-model="queryParams.name"
+          placeholder="请输入姓名"
           clearable
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="客户ID" prop="clientId">
+      <el-form-item label="客户身份证号" prop="idNumber">
         <el-input
-          v-model="queryParams.clientId"
-          placeholder="请输入客户ID"
+          v-model="queryParams.idNumber"
+          placeholder="请输入客户身份证号"
           clearable
           @keyup.enter="handleQuery"
         />
@@ -167,6 +167,8 @@
 
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
+import axios from 'axios';
+import { ElMessageBox } from 'element-plus';
 
 const loading = ref(true)
 const ids = ref([])
@@ -182,6 +184,8 @@ const daterangeActualReturnTime = ref([])
 const queryParams = reactive({
   pageNum: 1,
   pageSize: 10,
+  name: null,
+  idNumber: null,
   id: null,
   clientId: null,
   actualReturnTime: null,
@@ -269,7 +273,18 @@ const reset = () => {
 /** 搜索按钮操作 */
 const handleQuery = () => {
   queryParams.pageNum = 1
-  getList()
+  axios.post("http://localhost:9000/admin/outingRecordSearch",{
+    name: queryParams.name,
+    idNumber: queryParams.idNumber,
+    startDate: daterangeActualReturnTime.value[0],
+    endDate: daterangeActualReturnTime.value[1]
+  })
+    .then(res => {
+      recordList.value = res.data.data
+    })
+    .catch(err => {
+      console.log(err)
+    })
 }
 
 /** 重置按钮操作 */
@@ -314,6 +329,9 @@ const handleDelete = (row) => {
   const deleteIds = row.id || ids.value
   ElMessageBox.confirm('是否确认删除外出登记编号为"' + deleteIds + '"的数据项？')
     .then(() => {
+      axios.post("http://localhost:9000/admin/outingRecordDelete",{
+        ids: deleteIds
+      })
       getList()
       ElMessage.success("删除成功")
     })
