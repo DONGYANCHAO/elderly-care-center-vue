@@ -57,6 +57,7 @@
 </template>
 
 <script>
+import axios from 'axios';
 export default {
   name: "BadView",
   data() {
@@ -81,7 +82,14 @@ export default {
     };
   },
   created() {
-    this.getList();
+    // this.getList();
+  },
+  mounted() {
+    axios.get("http://localhost:9000/admin/getAllBedAvailable")
+      .then(res => {
+        this.roomList = res.data.data
+        console.log(this.roomList)
+      })
   },
   methods: {
     getList() {
@@ -117,6 +125,7 @@ export default {
     handleQuery() {
       this.queryParams.pageNum = 1;
       this.getList();
+
     },
     resetQuery() {
       this.$refs.queryForm.resetFields();
