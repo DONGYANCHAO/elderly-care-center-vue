@@ -91,7 +91,7 @@
           <span>{{ formatDate(scope.row.endTime) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="楼栋号" align="center" prop="buildingId"  width="70"/>
+      <el-table-column label="楼栋号" :align="center" prop="buildingId"  width="70"/>
       <el-table-column label="房间号" align="center" prop="roomId" width="70" />
       <el-table-column label="床位号" align="center" prop="bedId"  width="70"/>
       <el-table-column label="老人状态" align="center" prop="careType" width="80"/>
@@ -334,13 +334,9 @@ export default {
     },
     /** 重置按钮操作 */
     resetQuery() {
-<<<<<<< HEAD
-      this.reset(); // Reset the form data
-=======
       this.resetForm("queryForm");
       this.queryParams.name = null
       this.queryParams.idNumber = null
->>>>>>> be9d47c5c95c2c53b25c17bcf0454172752ba314
       this.handleQuery();
     },
     // 多选框选中数据
