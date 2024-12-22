@@ -169,6 +169,8 @@
 </template>
 
 <script>
+import axios from 'axios';
+
 export default {
   name: "Client",
   data() {
@@ -268,10 +270,14 @@ export default {
       this.loading = true;
       // 模拟API请求
       setTimeout(() => {
-        this.clientList = [
-          { id: 1, name: '张三', age: 30, gender: '男', idNumber: '123456789012345678', bloodType: 'A', familyContact: '12345678901', phone: '12345678901', startTime: '2022-01-01', endTime: '2022-12-31', buildingId: '1', roomId: '101', bedId: '1', careType: '自理' },
-          { id: 2, name: '李四', age: 40, gender: '女', idNumber: '123456789012345679', bloodType: 'B', familyContact: '12345678902', phone: '12345678902', startTime: '2022-02-01', endTime: '2022-11-30', buildingId: '2', roomId: '102', bedId: '2', careType: '半自理' }
-        ];
+        axios.get("http://localhost:9000/admin/find",{
+          params:{
+            name: this.queryParams.name,
+            idNumber: this.queryParams.idNumber
+          }
+        }).then(res => {
+          this.clientList = res.data.data
+        })
         this.total = this.clientList.length;
         this.loading = false;
       }, 1000);
@@ -310,6 +316,8 @@ export default {
     /** 重置按钮操作 */
     resetQuery() {
       this.resetForm("queryForm");
+      this.queryParams.name = null
+      this.queryParams.idNumber = null
       this.handleQuery();
     },
     // 多选框选中数据
