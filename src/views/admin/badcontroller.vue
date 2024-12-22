@@ -2,7 +2,7 @@
   <div class="layout">
     <el-container>
       <el-container direction="vertical">
-        <el-header >
+        <el-header>
           <el-form :model="queryParams" ref="queryForm" :inline="true" v-show="showSearch">
             <el-form-item label="楼层" prop="floor">
               <el-select style="width: 200px;" v-model="queryParams.floor" placeholder="请选择楼层" clearable>
@@ -38,8 +38,8 @@
         </el-header>
         <el-main>
           <el-row style="margin-bottom: 20px;">
-            <el-col v-for="room in filteredRooms" :key="room.id" :span="10" style="margin-left: 20px;"> <!-- 增加间隔 -->
-              <el-card class="room-card" style="margin-left: 20px; padding: 20px;"> <!-- 增加间隔 -->
+            <el-col v-for="room in filteredRooms" :key="room.id" :span="10" style="margin-left: 20px;">
+              <el-card class="room-card" style="margin-left: 20px; padding: 20px;">
                 <h3>房间号：{{ room.roomNumber }}</h3>
                 <div class="bed-info" style="display: flex; flex-wrap: wrap;">
                   <div v-for="bed in room.beds" :key="bed.id" style="width: 50%; padding: 10px;">
@@ -53,7 +53,7 @@
                     <el-button 
                       v-else 
                       type="success" 
-                      @click="checkin(bed)">住入</el-button>
+                      @click="() => openUserSelectDialog(bed)">住入</el-button>
                   </div>
                 </div>
               </el-card>
@@ -68,8 +68,25 @@
         </el-main>
       </el-container>
     </el-container>
+
+    <!-- 用户选择对话框 -->
+    <el-dialog title="选择用户" v-model="userSelectDialogVisible">
+      <el-select v-model="selectedUserId" placeholder="请选择用户">
+        <el-option
+          v-for="user in users"
+          :key="user.id"
+          :label="user.name"
+          :value="user.id"
+        />
+      </el-select>
+      <template #footer >
+        <el-button @click="userSelectDialogVisible = false">取 消</el-button>
+        <el-button type="primary" @click="confirmCheckin(bed)">确 定</el-button>
+      </template>
+    </el-dialog>
   </div>
-</template><script>
+</template>
+<script>
 export default {
   data() {
     return {
@@ -105,7 +122,15 @@ export default {
         { value: '1', label: '一楼' },
         { value: '2', label: '二楼' },
         { value: '3', label: '三楼' }
-      ]
+      ],
+      users: [
+        { id: 1, name: '张三' },
+        { id: 2, name: '李四' },
+        { id: 3, name: '王五' }
+      ],
+      userSelectDialogVisible: false,
+      selectedUserId: null,
+      currentBed: null
     };
   },
   mounted() {
@@ -121,9 +146,21 @@ export default {
     },
     checkout(bed) {
       // 退住逻辑
+      bed.status = false; // 设置床位状态为空闲
+      bed.name = ''; // 清空床位内信息
     },
-    checkin(bed) {
-      // 住入逻辑
+    openUserSelectDialog(bed) {
+      this.currentBed = bed;
+      this.userSelectDialogVisible = true;
+    },
+    confirmCheckin() {
+      const user = this.users.find(user => user.id === this.selectedUserId);
+      if (user && this.currentBed) {
+        this.currentBed.name = user.name;
+        this.currentBed.status = true;
+        this.userSelectDialogVisible = false;
+        this.selectedUserId = null; // 重置选择的用户
+      }
     },
     handlePageChange(page) {
       // 分页逻辑
@@ -155,7 +192,6 @@ export default {
   justify-content: space-between;
   align-items: center;
   box-shadow: 0 1px 4px rgba(0,21,41,.08);
-  /* border-bottom: 1px solid #e4e7ed; */
 }
 .room-card {
   margin-bottom: 20px; /* 增加间隔 */

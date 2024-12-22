@@ -6,7 +6,7 @@
           v-model="queryParams.name"
           placeholder="请输入姓名"
           clearable
-          @keyup.enter.native="handleQuery"
+          @keyup.enter="handleQuery"
         />
       </el-form-item>
 
@@ -15,7 +15,7 @@
           v-model="queryParams.idNumber"
           placeholder="请输入身份证号"
           clearable
-          @keyup.enter.native="handleQuery"
+          @keyup.enter="handleQuery"
         />
       </el-form-item>
       <el-form-item>
@@ -67,7 +67,7 @@
           v-hasPermi="['system:client:export']"
         >导出</el-button>
       </el-col>
-      <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
+      <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
     <el-table v-loading="loading" :data="clientList" @selection-change="handleSelectionChange">
@@ -101,13 +101,13 @@
     <pagination
       v-show="total>0"
       :total="total"
-      :page.sync="queryParams.pageNum"
-      :limit.sync="queryParams.pageSize"
+      v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize"
       @pagination="getList"
     />
 
     <!-- 添加或修改入住登记对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
+    <el-dialog :title="title" v-model="open" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
         <el-form-item label="姓名" prop="name">
           <el-input v-model="form.name" placeholder="请输入姓名" />
@@ -160,7 +160,7 @@
           <el-input v-model="form.bedId" placeholder="请输入床位号" />
         </el-form-item>
       </el-form>
-      <div slot="footer" class="dialog-footer">
+      <div class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
@@ -224,6 +224,25 @@ export default {
       },
       // 表单参数
       form: {},
+      // 血型选项
+      bloodTypeOptions: [
+        {
+          value: "A",
+          label: "A"
+        },
+        {
+          value: "B",
+          label: "B"
+        },
+        {
+          value: "AB",
+          label: "AB"
+        },
+        {
+          value: "O",
+          label: "O"
+        }
+      ],
       // 表单校验
       rules: {
         name: [
@@ -254,6 +273,10 @@ export default {
     };
   },
   created() {
+    // Check if $store is defined before accessing commit
+    if (this.$store) {
+      this.$store.commit('setPermi', ['system:client:add']);
+    }
     this.getList();
   },
   methods: {
@@ -290,23 +313,19 @@ export default {
     // 表单重置
     reset() {
       this.form = {
-        id: null,
-        name: null,
-        age: null,
-        gender: null,
-        idNumber: null,
-        bloodType: null,
-        familyContact: null,
-        phone: null,
-        startTime: null,
-        endTime: null,
-        buildingId: null,
-        roomId: null,
-        bedId: null,
-        careType: null,
-        delmark: null
+        name: "",
+        age: "",
+        gender: "",
+        idNumber: "",
+        familyContact: "",
+        phone: "",
+        startTime: "",
+        endTime: "",
+        buildingId: "",
+        roomId: "",
+        bedId: "",
+        careType: ""
       };
-      this.resetForm("form");
     },
     /** 搜索按钮操作 */
     handleQuery() {
@@ -315,43 +334,60 @@ export default {
     },
     /** 重置按钮操作 */
     resetQuery() {
+<<<<<<< HEAD
+      this.reset(); // Reset the form data
+=======
       this.resetForm("queryForm");
       this.queryParams.name = null
       this.queryParams.idNumber = null
+>>>>>>> be9d47c5c95c2c53b25c17bcf0454172752ba314
       this.handleQuery();
     },
     // 多选框选中数据
     handleSelectionChange(selection) {
       this.ids = selection.map(item => item.id)
       this.single = selection.length!==1
-      this.multiple = !selection.length
+      this.multiple =!selection.length
     },
-    /** 新增按钮操作 */
     handleAdd() {
       this.reset();
       this.open = true;
-      this.title = "添加入住登记";
+      this.title = "添加入住登记"; // Set title for adding
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
       this.reset();
-      const id = row.id || this.ids
+      let id;
+      if (row && row.id) {
+        id = row.id;
+      } else if (this.ids.length === 1) {
+        id = this.ids[0];
+      } else {
+        this.$modal.msgError("请选择一条要修改的数据！");
+        return;
+      }
       // 模拟API请求
       setTimeout(() => {
-        this.form = this.clientList.find(client => client.id === id);
-        this.open = true;
-        this.title = "修改入住登记";
+        const clientToUpdate = this.clientList.find(client => client.id === id);
+        if (clientToUpdate) {
+          // 深拷贝找到的要修改的数据到表单，避免直接引用导致意外修改原数据
+          this.form = JSON.parse(JSON.stringify(clientToUpdate));
+          this.open = true;
+          this.title = "修改入住登记"; // Set title for updating
+        } else {
+          this.$modal.msgError("未找到对应要修改的数据，请刷新页面后重试！");
+        }
       }, 500);
     },
     /** 提交按钮 */
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
-          if (this.form.id != null) {
+          if (this.form.id!= null) {
             // 模拟API请求
             setTimeout(() => {
               const index = this.clientList.findIndex(client => client.id === this.form.id);
-              if (index !== -1) {
+              if (index!== -1) {
                 this.clientList.splice(index, 1, this.form);
                 this.$modal.msgSuccess("修改成功");
                 this.open = false;
@@ -377,16 +413,18 @@ export default {
       this.$modal.confirm('是否确认删除入住登记编号为"' + ids + '"的数据项？').then(() => {
         // 模拟API请求
         setTimeout(() => {
-          this.clientList = this.clientList.filter(client => client.id !== ids);
+          this.clientList = this.clientList.filter(client => client.id!== ids);
           this.getList();
           this.$modal.msgSuccess("删除成功");
         }, 500);
       }).catch(() => {});
     },
+    // 简单添加一个空函数模拟实现download方法（根据具体业务需求后续完善真实逻辑）
+    download() {},
     /** 导出按钮操作 */
     handleExport() {
       this.download('system/client/export', {
-        ...this.queryParams
+       ...this.queryParams
       }, `client_${new Date().getTime()}.xlsx`)
     }
   }

@@ -1,15 +1,7 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="客户姓名" prop="name">
-        <el-input
-          v-model="queryParams.name"
-          placeholder="请输入姓名"
-          clearable
-          @keyup.enter="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="客户身份证号" prop="idNumber">
+      <el-form-item label="客户姓名" prop="clientName">
         <el-input
           v-model="queryParams.idNumber"
           placeholder="请输入客户身份证号"
@@ -28,7 +20,7 @@
           end-placeholder="结束日期"
         ></el-date-picker>
       </el-form-item>
-      <el-form-item >
+      <el-form-item>
         <el-button style="display: flex; justify-content: center;" type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button style="display: flex; justify-content: center;" icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
       </el-form-item>
@@ -101,8 +93,7 @@
           <span>{{ formatDate(scope.row.approvalTime) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="审批人" align="center" prop="approvalPerson"  />
-    
+      <el-table-column label="审批人" align="center" prop="approvalPerson" />
     </el-table>
     
     <pagination
@@ -116,8 +107,8 @@
     <!-- 添加或修改外出登记对话框 -->
     <el-dialog v-model="open" :title="title" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="客户ID" prop="clientId">
-          <el-input v-model="form.clientId" placeholder="请输入客户ID" />
+        <el-form-item label="客户ID" prop="clientname">
+          <el-input v-model="form.clientId" placeholder="请输入客户姓名" />
         </el-form-item>
         <el-form-item label="原因" prop="reason">
           <el-input v-model="form.reason" placeholder="请输入原因" />
@@ -172,7 +163,7 @@ const queryParams = reactive({
   name: null,
   idNumber: null,
   id: null,
-  clientId: null,
+  clientName: null, // 修改为 clientName
   actualReturnTime: null,
   params: {}
 })
