@@ -1,18 +1,10 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryRef" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="退住登记的唯一标识" prop="id">
-        <el-input
-          v-model="queryParams.id"
-          placeholder="请输入退住登记的唯一标识"
-          clearable
-          @keyup.enter="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="客户ID" prop="clientId">
+      <el-form-item label="客户姓名" prop="clientId">
         <el-input
           v-model="queryParams.clientId"
-          placeholder="请输入客户ID"
+          placeholder="请输入客户姓名"
           clearable
           @keyup.enter="handleQuery"
         />
@@ -75,22 +67,15 @@
 
     <el-table v-loading="loading" :data="recordList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="退住登记的唯一标识" align="center" prop="id" />
-      <el-table-column label="客户ID" align="center" prop="clientId" />
+      <el-table-column label="客户姓名" align="center" prop="clientname" />
       <el-table-column label="退住状态" align="center" prop="withdrawalType" />
       <el-table-column label="原因" align="center" prop="reason" />
       <el-table-column label="退住时间" align="center" prop="withdrawalTime" width="180">
         <template #default="scope">
-          <span>{{ parseTime(scope.row.withdrawalTime, '{y}-{m}-{d}') }}</span>
+          <span>{{ formatDate(scope.row.withdrawalTime) }}</span>
         </template>
       </el-table-column>
       <el-table-column label="审批状态" align="center" prop="approvalStatus" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
-        <template #default="scope">
-          <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)" v-hasPermi="['system:record:edit']">修改</el-button>
-          <el-button link type="primary" icon="Delete" @click="handleDelete(scope.row)" v-hasPermi="['system:record:remove']">删除</el-button>
-        </template>
-      </el-table-column>
     </el-table>
     
     <pagination
@@ -134,14 +119,19 @@ import { ref, reactive, toRefs, getCurrentInstance } from 'vue'
 
 const { proxy } = getCurrentInstance();
 
-const recordList = ref([]);
+const recordList = ref([
+  { id: 1, clientname: 101, withdrawalType: "已退住", reason: "个人原因", withdrawalTime: "2022-01-01", approvalStatus: "已批准" },
+  { id: 2, clientname: 102, withdrawalType: "已退住", reason: "健康原因", withdrawalTime: "2022-02-01", approvalStatus: "已批准" },
+  { id: 3, clientname: 103, withdrawalType: "已退住", reason: "家庭原因", withdrawalTime: "2022-03-01", approvalStatus: "已批准" },
+  { id: 4, clientname: 104, withdrawalType: "已退住", reason: "其他原因", withdrawalTime: "2022-04-01", approvalStatus: "已批准" },
+]);
 const open = ref(false);
 const loading = ref(true);
 const showSearch = ref(true);
 const ids = ref([]);
 const single = ref(true);
 const multiple = ref(true);
-const total = ref(0);
+const total = ref(4); // 根据实际数据量调整
 const title = ref("");
 
 const data = reactive({
@@ -160,13 +150,24 @@ const data = reactive({
 
 const { queryParams, form, rules } = toRefs(data);
 
+/** 日期格式化函数 */
+function formatDate(date) {
+  const d = new Date(date);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
 /** 查询退住登记列表 */
 function getList() {
   loading.value = true;
   // 模拟API调用
   setTimeout(() => {
-    recordList.value = [];
-    total.value = 0;
+    recordList.value = [
+      { id: 1, clientname: 101, withdrawalType: "已退住", reason: "个人原因", withdrawalTime: "2022-01-01", approvalStatus: "已批准" },
+      { id: 2, clientname: 102, withdrawalType: "已退住", reason: "健康原因", withdrawalTime: "2022-02-01", approvalStatus: "已批准" },
+      { id: 3, clientname: 103, withdrawalType: "已退住", reason: "家庭原因", withdrawalTime: "2022-03-01", approvalStatus: "已批准" },
+      { id: 4, clientname: 104, withdrawalType: "已退住", reason: "其他原因", withdrawalTime: "2022-04-01", approvalStatus: "已批准" },
+    ];
+    total.value = 4; // 根据实际数据量调整
     loading.value = false;
   }, 1000);
 }

@@ -17,7 +17,7 @@
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="实际返回时间">
+      <el-form-item label="返回时间">
         <el-date-picker
           v-model="daterangeActualReturnTime"
           style="width: 240px"
@@ -28,9 +28,9 @@
           end-placeholder="结束日期"
         ></el-date-picker>
       </el-form-item>
-      <el-form-item>
-        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+      <el-form-item >
+        <el-button style="display: flex; justify-content: center;" type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
+        <el-button style="display: flex; justify-content: center;" icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
       </el-form-item>
     </el-form>
 
@@ -78,47 +78,31 @@
 
     <el-table v-loading="loading" :data="recordList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="Id" align="center" prop="id" />
-      <el-table-column label="客户ID" align="center" prop="clientId" />
+      <el-table-column label="客户姓名" align="center" prop="clientname" width="80" />
       <el-table-column label="原因" align="center" prop="reason" />
-      <el-table-column label="外出时间" align="center" prop="outingTime" width="180">
+      <el-table-column label="外出时间" align="center" prop="outingTime" width="130">
         <template #default="scope">
           <span>{{ formatDate(scope.row.outingTime) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="返回时间" align="center" prop="expectedReturnTime" width="180">
+      <el-table-column label="返回时间" align="center" prop="expectedReturnTime" width="130">
         <template #default="scope">
           <span>{{ formatDate(scope.row.expectedReturnTime) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="实际返回时间" align="center" prop="actualReturnTime" width="180">
+      <el-table-column label="实际返回时间" align="center" prop="actualReturnTime" width="130">
         <template #default="scope">
           <span>{{ formatDate(scope.row.actualReturnTime) }}</span>
         </template>
       </el-table-column>
       <el-table-column label="审批状态" align="center" prop="approvalStatus" />
-      <el-table-column label="审批时间" align="center" prop="approvalTime" width="180">
+      <el-table-column label="审批时间" align="center" prop="approvalTime" width="150">
         <template #default="scope">
           <span>{{ formatDate(scope.row.approvalTime) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="审批人" align="center" prop="approvalPerson" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
-        <template #default="scope">
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-edit"
-            @click="handleUpdate(scope.row)"
-          >修改</el-button>
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-delete"
-            @click="handleDelete(scope.row)"
-          >删除</el-button>
-        </template>
-      </el-table-column>
+      <el-table-column label="审批人" align="center" prop="approvalPerson"  />
+    
     </el-table>
     
     <pagination
@@ -207,7 +191,7 @@ const form = reactive({
 
 const rules = {
   clientId: [
-    { required: true, message: "客户ID不能为空", trigger: "blur" }
+    { required: true, message: "客户姓名不能为空", trigger: "blur" }
   ],
   reason: [
     { required: true, message: "外出原因不能为空", trigger: "blur" }
@@ -242,8 +226,12 @@ const getList = () => {
   }
   // 模拟API调用
   setTimeout(() => {
-    recordList.value = []
-    total.value = 0
+    recordList.value = [
+      { id: 1, clientId: "001", reason: "出差", outingTime: "2022-01-01", expectedReturnTime: "2022-01-03", actualReturnTime: "2022-01-02", approvalStatus: "已批准", approvalTime: "2022-01-01", approvalPerson: "管理员" },
+      { id: 2, clientId: "002", reason: "探亲", outingTime: "2022-02-01", expectedReturnTime: "2022-02-03", actualReturnTime: "2022-02-02", approvalStatus: "已批准", approvalTime: "2022-02-01", approvalPerson: "管理员" },
+      { id: 3, clientId: "003", reason: "出差", outingTime: "2022-03-01", expectedReturnTime: "2022-03-03", actualReturnTime: "2022-03-02", approvalStatus: "已批准", approvalTime: "2022-03-01", approvalPerson: "管理员" }
+    ]
+    total.value = 3
     loading.value = false
   }, 500)
 }

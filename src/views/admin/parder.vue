@@ -3,7 +3,7 @@
     <el-container>
       <el-aside width="240px" class="sidebar">
         <div class="logo">
-          <img src="path/to/logo.png" alt="logo" class="logo-img"/>
+          <img src="@/assets/log.png" alt="logo" class="logo-img"/>
           <span class="logo-text">医院管理系统</span>
         </div>
         <el-menu
@@ -22,27 +22,28 @@
               <span>用户管理</span>
             </template>
             <el-menu-item-group>
-                <el-menu-item index="/outingrecord">外出登记</el-menu-item>
+                <el-menu-item index="/outingrecord" :class="{ 'is-active': $route.path === '/outingrecord' }">外出登记</el-menu-item>
             </el-menu-item-group>
             <el-menu-item-group>
-              <el-menu-item index="/withdrawalrecord">退住登记</el-menu-item>
+              <el-menu-item index="/withdrawalrecord" :class="{ 'is-active': $route.path === '/withdrawalrecord' }">退住登记</el-menu-item>
             </el-menu-item-group>
             <el-menu-item-group >
-              <el-menu-item index="/client">入住登记</el-menu-item>
+              <el-menu-item index="/client" :class="{ 'is-active': $route.path === '/client' }">入住登记</el-menu-item>
             </el-menu-item-group>
-
           </el-sub-menu>
-          <el-menu-item-group>
-                <el-menu-item index="/badview">床位示意图</el-menu-item>
+          <el-sub-menu index="2">
+            <template #title>
+              <i class="el-icon-location"></i>
+              <span>床位管理</span>
+            </template>
+            <el-menu-item-group>
+                <el-menu-item index="/badview" :class="{ 'is-active': $route.path === '/badview' }">床位示意图</el-menu-item>
             </el-menu-item-group>
-          <el-menu-item index="3" disabled>
-            <i class="el-icon-document"></i>
-            <template #title>导航三</template>
-          </el-menu-item>
-          <el-menu-item index="4">
-            <i class="el-icon-setting"></i>
-            <template #title>导航四</template>
-          </el-menu-item>
+            <el-menu-item-group>
+                <el-menu-item index="/badcontroller" :class="{ 'is-active': $route.path === '/badcontroller' }">床位管理</el-menu-item>
+            </el-menu-item-group>
+          </el-sub-menu>
+          
         </el-menu>
       </el-aside>
 
@@ -67,7 +68,7 @@
             />
             <el-dropdown>
               <span class="user-info">
-                <el-avatar size="small" src="path/to/avatar.png"></el-avatar>
+                <el-avatar size="small" src="@/assets/user.png"></el-avatar>
                 <span>用户名</span>
               </span>
               <template #dropdown>
@@ -207,5 +208,10 @@ export default {
 
 .el-menu {
   border-right: none;
+}
+
+.is-active {
+  background-color: #409EFF; /* 选中项的背景色 */
+  color: #fff; /* 选中项的文字颜色 */
 }
 </style>

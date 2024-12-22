@@ -9,84 +9,11 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="年龄" prop="age">
-        <el-input
-          v-model="queryParams.age"
-          placeholder="请输入年龄"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="性别" prop="gender">
-        <el-select v-model="queryParams.gender" placeholder="请选择性别" clearable>
-          <el-option
-            v-for="dict in sexOptions"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
-        </el-select>
-      </el-form-item>
+
       <el-form-item label="身份证号" prop="idNumber">
         <el-input
           v-model="queryParams.idNumber"
           placeholder="请输入身份证号"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="应急联系电话" prop="familyContact">
-        <el-input
-          v-model="queryParams.familyContact"
-          placeholder="请输入应急联系电话"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="联系电话" prop="phone">
-        <el-input
-          v-model="queryParams.phone"
-          placeholder="请输入联系电话"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="入住时间" prop="startTime">
-        <el-date-picker clearable
-          v-model="queryParams.startTime"
-          type="date"
-          value-format="yyyy-MM-dd"
-          placeholder="请选择入住时间">
-        </el-date-picker>
-      </el-form-item>
-      <el-form-item label="到期时间" prop="endTime">
-        <el-date-picker clearable
-          v-model="queryParams.endTime"
-          type="date"
-          value-format="yyyy-MM-dd"
-          placeholder="请选择到期时间">
-        </el-date-picker>
-      </el-form-item>
-      <el-form-item label="楼栋号" prop="buildingId">
-        <el-input
-          v-model="queryParams.buildingId"
-          placeholder="请输入楼栋号"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="房间号" prop="roomId">
-        <el-input
-          v-model="queryParams.roomId"
-          placeholder="请输入房间号"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="床位号" prop="bedId">
-        <el-input
-          v-model="queryParams.bedId"
-          placeholder="请输入床位号"
           clearable
           @keyup.enter.native="handleQuery"
         />
@@ -145,50 +72,30 @@
 
     <el-table v-loading="loading" :data="clientList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="唯一标识" align="center" prop="id" />
-      <el-table-column label="姓名" align="center" prop="name" />
-      <el-table-column label="年龄" align="center" prop="age" />
-      <el-table-column label="性别" align="center" prop="gender">
+      <el-table-column label="姓名" align="center" prop="name" width="60" />
+      <el-table-column label="年龄" align="center" prop="age" width="60" />
+      <el-table-column label="性别" align="center" prop="gender" width="60">
         <template v-slot="scope">
           <dict-tag :options="sexOptions" :value="scope.row.gender"/>
         </template>
       </el-table-column>
       <el-table-column label="身份证号" align="center" prop="idNumber" />
-      <el-table-column label="客户的血型" align="center" prop="bloodType" />
-      <el-table-column label="应急联系电话" align="center" prop="familyContact" />
       <el-table-column label="联系电话" align="center" prop="phone" />
-      <el-table-column label="入住时间" align="center" prop="startTime" width="180">
+      <el-table-column label="入住时间" align="center" prop="startTime" width="120">
         <template v-slot="scope">
           <span>{{ formatDate(scope.row.startTime) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="到期时间" align="center" prop="endTime" width="180">
+      <el-table-column label="到期时间" align="center" prop="endTime" width="120">
         <template v-slot="scope">
           <span>{{ formatDate(scope.row.endTime) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="楼栋号" align="center" prop="buildingId" />
-      <el-table-column label="房间号" align="center" prop="roomId" />
-      <el-table-column label="床位号" align="center" prop="bedId" />
-      <el-table-column label="老人状态" align="center" prop="careType" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
-        <template v-slot="scope">
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-edit"
-            @click="handleUpdate(scope.row)"
-            v-hasPermi="['system:client:edit']"
-          >修改</el-button>
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-delete"
-            @click="handleDelete(scope.row)"
-            v-hasPermi="['system:client:remove']"
-          >删除</el-button>
-        </template>
-      </el-table-column>
+      <el-table-column label="楼栋号" align="center" prop="buildingId"  width="70"/>
+      <el-table-column label="房间号" align="center" prop="roomId" width="70" />
+      <el-table-column label="床位号" align="center" prop="bedId"  width="70"/>
+      <el-table-column label="老人状态" align="center" prop="careType" width="80"/>
+   
     </el-table>
     
     <pagination

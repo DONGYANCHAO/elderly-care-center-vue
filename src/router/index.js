@@ -34,6 +34,11 @@ const routes = [
         component: () => import('@/views/admin/badview.vue'),
       },
       {
+        path: '/badcontroller',
+        name: 'badcontroller', 
+        component: () => import('@/views/admin/badcontroller.vue'),
+      },
+      {
         path: '/outingrecord',
         name: 'outingrecord', 
         component: () => import('@/views/admin/outingrecord.vue'),
