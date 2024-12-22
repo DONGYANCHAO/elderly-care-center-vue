@@ -78,7 +78,7 @@
 
     <el-table v-loading="loading" :data="recordList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="客户姓名" align="center" prop="clientname" width="80" />
+      <el-table-column label="客户姓名" align="center" prop="name" width="80" />
       <el-table-column label="原因" align="center" prop="reason" />
       <el-table-column label="外出时间" align="center" prop="outingTime" width="130">
         <template #default="scope">
@@ -153,6 +153,7 @@
 import { ref, reactive, onMounted } from 'vue'
 import axios from 'axios';
 import { ElMessageBox } from 'element-plus';
+import {ElMessage} from 'element-plus'
 
 const loading = ref(true)
 const ids = ref([])
@@ -191,16 +192,20 @@ const form = reactive({
 
 const rules = {
   clientId: [
-    { required: true, message: "客户姓名不能为空", trigger: "blur" }
+    { required: true, message: "客户姓名不能为空", trigger: "blur" },
+    { min: 1, max: 5, message: '客户姓名的长度为1-5位', trigger: 'blur' }
   ],
   reason: [
-    { required: true, message: "外出原因不能为空", trigger: "blur" }
+    { required: true, message: "外出原因不能为空", trigger: "blur" },
+    { min: 1, max: 50, message: '外出原因的长度为1-50位', trigger: 'blur' }
   ],
   outingTime: [
-    { required: true, message: "外出时间不能为空", trigger: "blur" }
+    { required: true, message: "外出时间不能为空", trigger: "blur" },
+    { type: 'date', message: '外出时间必须为日期格式', trigger: 'blur' }
   ],
   expectedReturnTime: [
-    { required: true, message: "预计返回时间不能为空", trigger: "blur" }
+    { required: true, message: "预计返回时间不能为空", trigger: "blur" },
+    { type: 'date', message: '预计返回时间必须为日期格式', trigger: 'blur'}
   ]
 }
 
@@ -309,6 +314,13 @@ const handleUpdate = (row) => {
 const submitForm = () => {
   ElMessage.success(form.id ? "修改成功" : "新增成功")
   open.value = false
+  axios.post("http://localhost:9000/admin/outingRecordAdd",{
+    // clientId: form.value.clientId,
+    // reason: form.value.reason,
+    // outingTime: form.value.outingTime,
+    // expectedReturnTime: form.value.expectedReturnTime
+  })
+  console.log("form：",form)
   getList()
 }
 
