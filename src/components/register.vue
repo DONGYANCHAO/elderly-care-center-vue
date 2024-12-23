@@ -8,24 +8,36 @@
         <div style="background-color: #d3e0f5; width: 80%; padding: 20px; border-radius: 4px; display: flex; flex-direction: column; align-items: center;">
           <h2 style="text-align: center; font-size: 24px; font-weight: bold; margin-bottom: 20px;">颐养中心</h2>
           <el-form :model="form" :rules="rules" ref="form">
-        <el-form-item label="姓名" prop="name">
-          <el-input v-model="form.name" placeholder="请输入姓名" style="width: 90%; text-align: left;"></el-input>
-        </el-form-item>
-        <el-form-item label="联系方式" prop="contactInfo">
-          <el-input
-            v-model="form.contactInfo"
-            placeholder="请输入联系方式"
-            style="width: 90%; text-align: left;"
-          ></el-input>
-        </el-form-item>
-        <el-form-item label="用户名" prop="username">
-          <el-input
-            v-model="form.username"
-            placeholder="请输入用户名"
-            style="width: 90%; text-align: left;"
-          ></el-input>
-        </el-form-item>
-        <el-form-item label="密码" prop="password">
+        <el-row>
+          <el-col :span="24">
+            <el-form-item label="姓名" prop="name">
+              <el-input v-model="form.name" placeholder="请输入姓名" style="width: 90%; text-align: left;"></el-input>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row>
+          <el-col :span="24">
+            <el-form-item label="联系方式" prop="contactInfo" style="margin-left: -27px;">
+              <el-input
+                v-model="form.contactInfo"
+                placeholder="请输入联系方式"
+                style="width: 90%; text-align: left;"
+              ></el-input>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row>
+          <el-col :span="24">
+            <el-form-item label="用户名" prop="username" style="margin-left: -13px;">
+              <el-input
+                v-model="form.username"
+                placeholder="请输入用户名"
+                style="width: 90%; text-align: left;"
+              ></el-input>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-form-item label="密码" prop="password" style="margin-left: 1px;">
           <el-input
             v-model="form.password"
             type="password"
@@ -33,7 +45,7 @@
             style="width: 90%; text-align: left;"
           ></el-input>
         </el-form-item>
-        <el-form-item label="确认密码" prop="confirmPassword">
+        <el-form-item label="确认密码" prop="confirmPassword" style="margin-left: -26px;">
           <el-input
             v-model="form.confirmPassword"
             type="password"

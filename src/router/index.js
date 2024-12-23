@@ -12,6 +12,11 @@ const routes = [
     component: () => import('@/components/register.vue')
   },
   {
+    path: '/test',
+    name: 'test',
+    component: () => import('@/views/test.vue')
+  },
+  {
     path: '/parder',
     name: 'parder',
     component: () => import('@/views/admin/parder.vue'),
