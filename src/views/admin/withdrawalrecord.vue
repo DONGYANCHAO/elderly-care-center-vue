@@ -63,10 +63,10 @@
 
     <el-table v-loading="loading" :data="recordList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="客户姓名" align="center" prop="clientname" />
-      <el-table-column label="退住状态" align="center" prop="withdrawalType" />
+      <el-table-column label="客户姓名" align="center" prop="name" />
+      <el-table-column label="退住状态" align="center" prop="withdrawType" />
       <el-table-column label="原因" align="center" prop="reason" />
-      <el-table-column label="退住时间" align="center" prop="withdrawalTime" width="180">
+      <el-table-column label="退住时间" align="center" prop="withdrawTime" width="180">
         <template #default="scope">
           <span>{{ formatDate(scope.row.withdrawalTime) }}</span>
         </template>
@@ -111,6 +111,7 @@
 </template>
 
 <script setup name="Record">
+import axios from 'axios';
 import { ref, reactive, toRefs, getCurrentInstance } from 'vue'
 
 const { proxy } = getCurrentInstance();
@@ -157,13 +158,13 @@ function getList() {
   loading.value = true;
   // 模拟API调用
   setTimeout(() => {
-    recordList.value = [
-      { id: 1, clientname: 101, withdrawalType: "已退住", reason: "个人原因", withdrawalTime: "2022-01-01", approvalStatus: "已批准" },
-      { id: 2, clientname: 102, withdrawalType: "已退住", reason: "健康原因", withdrawalTime: "2022-02-01", approvalStatus: "已批准" },
-      { id: 3, clientname: 103, withdrawalType: "已退住", reason: "家庭原因", withdrawalTime: "2022-03-01", approvalStatus: "已批准" },
-      { id: 4, clientname: 104, withdrawalType: "已退住", reason: "其他原因", withdrawalTime: "2022-04-01", approvalStatus: "已批准" },
-    ];
-    total.value = 4; // 根据实际数据量调整
+    // 获取数据
+    axios.get("http://localhost:9000/recode/getall")
+      .then(res => {
+        console.log(res.data.data)
+        recordList.value = res.data.data
+      })
+    total.value = recordList.value.length; // 根据实际数据量调整
     loading.value = false;
   }, 1000);
 }
