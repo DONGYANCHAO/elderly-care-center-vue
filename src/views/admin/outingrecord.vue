@@ -8,16 +8,8 @@
           clearable
           @keyup.enter="handleQuery"
         />
-      </el-form-item> -->
-      <el-form-item label="客户姓名" prop="clientId">
-        <el-input
-          v-model="queryParams.clientName"
-          placeholder="请输入客户姓名"
-          clearable
-          @keyup.enter="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="返回时间">
+      </el-form-item> 
+       <el-form-item label="返回时间">
         <el-date-picker
           v-model="daterangeActualReturnTime"
           style="width: 240px"
@@ -27,6 +19,23 @@
           start-placeholder="开始日期"
           end-placeholder="结束日期"
         ></el-date-picker>
+      </el-form-item> -->
+      <el-form-item label="客户姓名" prop="name">
+        <el-input
+          v-model="queryParams.name"
+          placeholder="请输入客户姓名"
+          clearable
+          @keyup.enter="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item style="width: 120;" label="客户身份证号" prop="idNumber">
+        <el-input
+          v-model="queryParams.idNumber"
+          placeholder="请输入客户姓名"
+          clearable
+          @keyup.enter="handleQuery"
+          
+        />
       </el-form-item>
       <el-form-item >
         <el-button style="display: flex; justify-content: center;" type="primary" @click="handleQuery">搜索</el-button>
@@ -68,9 +77,9 @@
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="recordList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="客户姓名" align="center" prop="clientname" width="80" />
+    <el-table v-loading="loading" :data="recordList"   @selection-change="handleSelectionChange">
+      <el-table-column type="selection" width="55" align="center"  @selection-change="handleRowClick"/>
+      <el-table-column label="客户姓名" align="center" prop="name" width="80" />
       <el-table-column label="原因" align="center" prop="reason" />
       <el-table-column label="外出时间" align="center" prop="outingTime" width="130">
         <template #default="scope">
@@ -87,7 +96,11 @@
           <span>{{ formatDate(scope.row.actualReturnTime) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="审批状态" align="center" prop="approvalStatus" />
+      <el-table-column label="审批状态" align="center" prop="approvalStatus" >
+        <template #default="scope">
+          <span>{{ scope.row.approvalStatus === 1 ? '通过' : '不通过' }}</span>
+        </template>
+      </el-table-column>
       <el-table-column label="审批时间" align="center" prop="approvalTime" width="150">
         <template #default="scope">
           <span>{{ formatDate(scope.row.approvalTime) }}</span>
@@ -106,10 +119,13 @@
     />
 
     <!-- 添加或修改外出登记对话框 -->
-    <el-dialog v-model="open" :title="title" width="500px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="客户ID" prop="clientId">
-          <el-input v-model="form.clientId" placeholder="请输入客户ID" />
+    <el-dialog v-model="open " :title="title" width="500px">
+      <el-form ref="formRef" :model="form" :rules="rules" label-width="80px">
+        <el-form-item label="客户姓名" prop="name">
+          <el-input v-model="form.name" placeholder="请输入客户姓名" />
+        </el-form-item>
+        <el-form-item label="客户身份证号" prop="idNumber">
+          <el-input v-model="form.idNumber" placeholder="请输入客户身份证号" />
         </el-form-item>
         <el-form-item label="原因" prop="reason">
           <el-input v-model="form.reason" placeholder="请输入原因" />
@@ -118,7 +134,7 @@
           <el-date-picker clearable
             v-model="form.outingTime"
             type="date"
-            value-format="yyyy-MM-dd"
+            value-format="YYYY-MM-DD"
             placeholder="请选择外出时间">
           </el-date-picker>
         </el-form-item>
@@ -126,9 +142,28 @@
           <el-date-picker clearable
             v-model="form.expectedReturnTime"
             type="date"
-            value-format="yyyy-MM-dd"
+            value-format="YYYY-MM-DD"
             placeholder="请选择返回时间">
           </el-date-picker>
+        </el-form-item>
+        <el-form-item label="实际返回时间" prop="actualReturnTime">
+          <el-date-picker clearable
+            v-model="form.actualReturnTime"
+            type="date"
+            value-format="YYYY-MM-DD"
+            placeholder="请选择返回时间">
+          </el-date-picker>
+        </el-form-item>
+        <el-form-item label="状态" prop="approvalStatus">
+          <el-select 
+            v-model="form.approvalStatus"
+            style="width: 150px;"
+            placeholder="请选择"
+            clearable
+            >
+            <el-option label="通过" value="1"/>
+            <el-option label="不通过" value="0"/>
+          </el-select>
         </el-form-item>
       </el-form>
       <template #footer>
@@ -142,7 +177,9 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, onMounted, h } from 'vue'
+import axios from 'axios';
+import {ElMessage} from 'element-plus';
 
 const loading = ref(true)
 const ids = ref([])
@@ -159,6 +196,8 @@ const queryParams = reactive({
   pageNum: 1,
   pageSize: 10,
   id: null,
+  idNumber: null,
+  name: null,
   clientId: null,
   actualReturnTime: null,
   params: {}
@@ -166,13 +205,15 @@ const queryParams = reactive({
 
 const form = reactive({
   id: null,
+  name: null,
+  idNumber: null,
   clientId: null,
   reason: null,
   outingTime: null,
   expectedReturnTime: null,
   actualReturnTime: null,
-  approvalStatus: null,
   approvalTime: null,
+  approvalStatus: null,
   approvalPerson: null,
   delmark: null
 })
@@ -214,12 +255,14 @@ const getList = () => {
   }
   // 模拟API调用
   setTimeout(() => {
-    recordList.value = [
-      { id: 1, clientId: "001", reason: "出差", outingTime: "2022-01-01", expectedReturnTime: "2022-01-03", actualReturnTime: "2022-01-02", approvalStatus: "已批准", approvalTime: "2022-01-01", approvalPerson: "管理员" },
-      { id: 2, clientId: "002", reason: "探亲", outingTime: "2022-02-01", expectedReturnTime: "2022-02-03", actualReturnTime: "2022-02-02", approvalStatus: "已批准", approvalTime: "2022-02-01", approvalPerson: "管理员" },
-      { id: 3, clientId: "003", reason: "出差", outingTime: "2022-03-01", expectedReturnTime: "2022-03-03", actualReturnTime: "2022-03-02", approvalStatus: "已批准", approvalTime: "2022-03-01", approvalPerson: "管理员" }
-    ]
-    total.value = 3
+    axios.post("http://localhost:9000/admin/outingRecordSearch",{
+      name: queryParams.name,
+      idNumber: queryParams.idNumber
+    })
+      .then(res => {
+        recordList.value = res.data.data
+      })
+    total.value = recordList.value.length
     loading.value = false
   }, 500)
 }
@@ -234,13 +277,15 @@ const cancel = () => {
 const reset = () => {
   Object.assign(form, {
     id: null,
+    name: null,
+    idNumber: null,
     clientId: null,
     reason: null,
     outingTime: null,
     expectedReturnTime: null,
     actualReturnTime: null,
-    approvalStatus: null,
     approvalTime: null,
+    approvalStatus: null,
     approvalPerson: null,
     delmark: null
   })
@@ -261,8 +306,13 @@ const resetQuery = () => {
 // 多选框选中数据
 const handleSelectionChange = (selection) => {
   ids.value = selection.map(item => item.id)
-  single.value = selection.length!==1
+  single.value = selection.length !== 1
   multiple.value = !selection.length
+  if (selection.length === 1) {
+    handleRowClick(selection[0])
+  } else {
+    selectedRow.value = null
+  }
 }
 
 /** 新增按钮操作 */
@@ -272,21 +322,66 @@ const handleAdd = () => {
   title.value = "添加外出登记"
 }
 
+const selectedRow = ref(null);
+
+const handleRowClick = (row) => {
+  selectedRow.value = row;
+};
+
 /** 修改按钮操作 */
-const handleUpdate = (row) => {
-  reset()
-  const id = row.id || ids.value
-  // 模拟获取数据
-  Object.assign(form, row)
-  open.value = true
-  title.value = "修改外出登记"
+const handleUpdate = () => {
+  const row = selectedRow.value;
+  Object.assign(form, row);
+  open.value = true;
+  title.value = "修改外出登记";
 }
 
 /** 提交按钮 */
+const formRef = ref(null)
 const submitForm = () => {
-  ElMessage.success(form.id ? "修改成功" : "新增成功")
-  open.value = false
-  getList()
+  formRef.value.validate(valid => {
+    if (!valid) {
+      ElMessage.error(form.id ? "修改失败" : "新增失败")
+      open.value = true
+      return
+    }
+     // 格式化日期字段
+     const formattedForm = {
+      ...form,
+      outingTime: form.outingTime ? formatDate(form.outingTime) : null,
+      expectedReturnTime: form.expectedReturnTime ? formatDate(form.expectedReturnTime) : null,
+      actualReturnTime: form.actualReturnTime ? formatDate(form.actualReturnTime) : null,
+      approvalTime: form.approvalTime ? formatDate(form.approvalTime) : null
+    };
+    if (!form.id){
+      // 新增
+      open.value = false
+      axios.post("http://localhost:9000/admin/outingRecordAdd",formattedForm)
+        .then(res => {
+          if (res.data.code === 0) {
+            ElMessage.error(res.data.msg)
+          }else{
+            ElMessage.success(form.id ? "修改成功" : "新增成功")
+
+          }
+        })
+    } else {
+      // 修改
+      axios.post("http://localhost:9000/admin/outingRecordUpdate",formattedForm)
+        .then(res => {
+            if (res.data.code === 0) {
+              ElMessage.error(res.data.msg)
+            } else {
+              ElMessage.success("修改成功")
+              open.value = false
+            }
+          })
+          .catch(() => {
+            ElMessage.error("修改失败")
+          })
+    }
+    getList()
+  })
 }
 
 /** 删除按钮操作 */
