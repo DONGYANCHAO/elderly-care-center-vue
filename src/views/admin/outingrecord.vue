@@ -179,7 +179,7 @@
 <script setup>
 import { ref, reactive, onMounted, h } from 'vue'
 import axios from 'axios';
-import {ElMessage} from 'element-plus';
+import {ElMessage,ElMessageBox} from 'element-plus';
 
 const loading = ref(true)
 const ids = ref([])
@@ -387,8 +387,12 @@ const submitForm = () => {
 /** 删除按钮操作 */
 const handleDelete = (row) => {
   const deleteIds = row.id || ids.value
+  const deleteIdss = ids.value.join(',');
   ElMessageBox.confirm('是否确认删除外出登记编号为"' + deleteIds + '"的数据项？')
     .then(() => {
+      axios.delete("http://localhost:9000/admin/outingRecordDelete",{
+        params:{ids: deleteIdss}
+      })
       getList()
       ElMessage.success("删除成功")
     })
