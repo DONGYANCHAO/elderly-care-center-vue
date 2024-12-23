@@ -8,6 +8,7 @@ import 'element-plus/dist/index.css';
 
 const app = createApp(App);
 app.use(Element, { locale: zhCn });
+app.use(router);
 
 // 确保在挂载之前，DOM 元素已经存在
 const appElement = document.getElementById('app');
@@ -16,5 +17,3 @@ if (appElement) {
 } else {
     console.error("无法找到挂载元素 '#app'");
 }
-
-createApp(App).use(router).mount('#app')

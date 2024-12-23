@@ -3,7 +3,7 @@ import { createRouter, createWebHashHistory } from 'vue-router'
 const routes = [
   {
     path: '/login',
-    name: 'login',
+    name: 'login', 
     component: () => import('@/components/login.vue')
   },
   {
@@ -11,14 +11,44 @@ const routes = [
     name: 'register',
     component: () => import('@/components/register.vue')
   },
-  // {
-  //   path: '/header', 
-  //   name: 'header', 
-  //   component: () => import('@/components/Header.vue')
-  // },
   {
-    path: '/', // 添加根路径
-    redirect: '/login' // 默认重定向到登录页面
+    path: '/parder',
+    name: 'parder',
+    component: () => import('@/views/admin/parder.vue'),
+    children: [
+      {
+        path: '/withdrawalrecord',
+        name: 'withdrawalrecord', 
+        component: () => import('@/views/admin/withdrawalrecord.vue'),
+        meta: { dict: { type: {} } } // 添加 dict type 元数据
+      },
+      {
+        path: '/client',
+        name: 'client', 
+        component: () => import('@/views/admin/client.vue'),
+        meta: { dict: { type: {} } } // 添加 dict type 元数据
+      },
+      {
+        path: '/badview',
+        name: 'badview', 
+        component: () => import('@/views/admin/badview.vue'),
+      },
+      {
+        path: '/badcontroller',
+        name: 'badcontroller', 
+        component: () => import('@/views/admin/badcontroller.vue'),
+      },
+      {
+        path: '/outingrecord',
+        name: 'outingrecord', 
+        component: () => import('@/views/admin/outingrecord.vue'),
+        meta: { dict: { type: {} } } // 添加 dict type 元数据
+      }
+    ]
+  },
+  {
+    path: '/',
+    redirect: '/login'
   }
 ]
 
@@ -27,9 +57,8 @@ const router = createRouter({
   routes
 })
 
-// 确保路由实例被正确导出
 router.beforeEach((to, from, next) => {
-  next(); // 确保路由可以跳转
+  next();
 });
 
 export default router
