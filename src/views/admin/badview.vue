@@ -21,8 +21,8 @@
         />
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="el-icon-search" @click="handleQuery">搜索</el-button>
-        <el-button icon="el-icon-refresh" @click="resetQuery">重置</el-button>
+        <el-button type="primary" @click="handleQuery">搜索</el-button>
+        <el-button  @click="resetQuery">重置</el-button>
       </el-form-item>
     </el-form>
 
@@ -59,7 +59,6 @@
 </template>
 
 <script>
-import axios from 'axios';
 export default {
   name: "BadView",
   data() {
@@ -84,14 +83,7 @@ export default {
     };
   },
   created() {
-    // this.getList();
-  },
-  mounted() {
-    axios.get("http://localhost:9000/admin/getAllBedAvailable")
-      .then(res => {
-        this.roomList = res.data.data
-        console.log(this.roomList)
-      })
+    this.getList();
   },
   methods: {
     getList() {
@@ -127,7 +119,6 @@ export default {
     handleQuery() {
       this.queryParams.pageNum = 1;
       this.getList();
-
     },
     resetQuery() {
       this.$refs.queryForm.resetFields();

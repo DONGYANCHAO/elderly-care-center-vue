@@ -1,10 +1,18 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="客户姓名" prop="clientName">
+    <el-form :model="queryParams" ref="queryForm" :inline="true" v-show="showSearch" label-width="68px">
+      <!-- <el-form-item label="Id" prop="id">
         <el-input
-          v-model="queryParams.idNumber"
-          placeholder="请输入客户身份证号"
+          v-model="queryParams.id"
+          placeholder="请输入Id"
+          clearable
+          @keyup.enter="handleQuery"
+        />
+      </el-form-item> -->
+      <el-form-item label="客户姓名" prop="clientId">
+        <el-input
+          v-model="queryParams.clientName"
+          placeholder="请输入客户姓名"
           clearable
           @keyup.enter="handleQuery"
         />
@@ -20,9 +28,9 @@
           end-placeholder="结束日期"
         ></el-date-picker>
       </el-form-item>
-      <el-form-item>
-        <el-button style="display: flex; justify-content: center;" type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
-        <el-button style="display: flex; justify-content: center;" icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+      <el-form-item >
+        <el-button style="display: flex; justify-content: center;" type="primary" @click="handleQuery">搜索</el-button>
+        <el-button style="display: flex; justify-content: center;" @click="resetQuery">重置</el-button>
       </el-form-item>
     </el-form>
 
@@ -31,8 +39,6 @@
         <el-button
           type="primary"
           plain
-          icon="el-icon-plus"
-          size="mini"
           @click="handleAdd"
         >新增</el-button>
       </el-col>
@@ -40,8 +46,6 @@
         <el-button
           type="success"
           plain
-          icon="el-icon-edit"
-          size="mini"
           :disabled="single"
           @click="handleUpdate"
         >修改</el-button>
@@ -50,8 +54,6 @@
         <el-button
           type="danger"
           plain
-          icon="el-icon-delete"
-          size="mini"
           :disabled="multiple"
           @click="handleDelete"
         >删除</el-button>
@@ -60,8 +62,6 @@
         <el-button
           type="warning"
           plain
-          icon="el-icon-download"
-          size="mini"
           @click="handleExport"
         >导出</el-button>
       </el-col>
@@ -70,7 +70,7 @@
 
     <el-table v-loading="loading" :data="recordList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="客户姓名" align="center" prop="name" width="80" />
+      <el-table-column label="客户姓名" align="center" prop="clientname" width="80" />
       <el-table-column label="原因" align="center" prop="reason" />
       <el-table-column label="外出时间" align="center" prop="outingTime" width="130">
         <template #default="scope">
@@ -93,7 +93,8 @@
           <span>{{ formatDate(scope.row.approvalTime) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="审批人" align="center" prop="approvalPerson" />
+      <el-table-column label="审批人" align="center" prop="approvalPerson"  />
+    
     </el-table>
     
     <pagination
@@ -107,8 +108,8 @@
     <!-- 添加或修改外出登记对话框 -->
     <el-dialog v-model="open" :title="title" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="客户ID" prop="clientname">
-          <el-input v-model="form.clientId" placeholder="请输入客户姓名" />
+        <el-form-item label="客户ID" prop="clientId">
+          <el-input v-model="form.clientId" placeholder="请输入客户ID" />
         </el-form-item>
         <el-form-item label="原因" prop="reason">
           <el-input v-model="form.reason" placeholder="请输入原因" />
@@ -142,9 +143,6 @@
 
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
-import axios from 'axios';
-import { ElMessageBox } from 'element-plus';
-import {ElMessage} from 'element-plus'
 
 const loading = ref(true)
 const ids = ref([])
@@ -160,10 +158,8 @@ const daterangeActualReturnTime = ref([])
 const queryParams = reactive({
   pageNum: 1,
   pageSize: 10,
-  name: null,
-  idNumber: null,
   id: null,
-  clientName: null, // 修改为 clientName
+  clientId: null,
   actualReturnTime: null,
   params: {}
 })
@@ -183,20 +179,16 @@ const form = reactive({
 
 const rules = {
   clientId: [
-    { required: true, message: "客户姓名不能为空", trigger: "blur" },
-    { min: 1, max: 5, message: '客户姓名的长度为1-5位', trigger: 'blur' }
+    { required: true, message: "客户姓名不能为空", trigger: "blur" }
   ],
   reason: [
-    { required: true, message: "外出原因不能为空", trigger: "blur" },
-    { min: 1, max: 50, message: '外出原因的长度为1-50位', trigger: 'blur' }
+    { required: true, message: "外出原因不能为空", trigger: "blur" }
   ],
   outingTime: [
-    { required: true, message: "外出时间不能为空", trigger: "blur" },
-    { type: 'date', message: '外出时间必须为日期格式', trigger: 'blur' }
+    { required: true, message: "外出时间不能为空", trigger: "blur" }
   ],
   expectedReturnTime: [
-    { required: true, message: "预计返回时间不能为空", trigger: "blur" },
-    { type: 'date', message: '预计返回时间必须为日期格式', trigger: 'blur'}
+    { required: true, message: "预计返回时间不能为空", trigger: "blur" }
   ]
 }
 
@@ -257,18 +249,7 @@ const reset = () => {
 /** 搜索按钮操作 */
 const handleQuery = () => {
   queryParams.pageNum = 1
-  axios.post("http://localhost:9000/admin/outingRecordSearch",{
-    name: queryParams.name,
-    idNumber: queryParams.idNumber,
-    startDate: daterangeActualReturnTime.value[0],
-    endDate: daterangeActualReturnTime.value[1]
-  })
-    .then(res => {
-      recordList.value = res.data.data
-    })
-    .catch(err => {
-      console.log(err)
-    })
+  getList()
 }
 
 /** 重置按钮操作 */
@@ -305,13 +286,6 @@ const handleUpdate = (row) => {
 const submitForm = () => {
   ElMessage.success(form.id ? "修改成功" : "新增成功")
   open.value = false
-  axios.post("http://localhost:9000/admin/outingRecordAdd",{
-    // clientId: form.value.clientId,
-    // reason: form.value.reason,
-    // outingTime: form.value.outingTime,
-    // expectedReturnTime: form.value.expectedReturnTime
-  })
-  console.log("form：",form)
   getList()
 }
 
@@ -320,9 +294,6 @@ const handleDelete = (row) => {
   const deleteIds = row.id || ids.value
   ElMessageBox.confirm('是否确认删除外出登记编号为"' + deleteIds + '"的数据项？')
     .then(() => {
-      axios.post("http://localhost:9000/admin/outingRecordDelete",{
-        ids: deleteIds
-      })
       getList()
       ElMessage.success("删除成功")
     })

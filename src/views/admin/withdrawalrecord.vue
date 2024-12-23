@@ -18,8 +18,8 @@
         />
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
-        <el-button icon="Refresh" @click="resetQuery">重置</el-button>
+        <el-button type="primary" @click="handleQuery">搜索</el-button>
+        <el-button  @click="resetQuery">重置</el-button>
       </el-form-item>
     </el-form>
 
@@ -28,7 +28,6 @@
         <el-button
           type="primary"
           plain
-          icon="Plus"
           @click="handleAdd"
           v-hasPermi="['system:record:add']"
         >新增</el-button>
@@ -37,7 +36,6 @@
         <el-button
           type="success"
           plain
-          icon="Edit"
           :disabled="single"
           @click="handleUpdate"
           v-hasPermi="['system:record:edit']"
@@ -47,7 +45,6 @@
         <el-button
           type="danger"
           plain
-          icon="Delete"
           :disabled="multiple"
           @click="handleDelete"
           v-hasPermi="['system:record:remove']"
@@ -57,7 +54,6 @@
         <el-button
           type="warning"
           plain
-          icon="Download"
           @click="handleExport"
           v-hasPermi="['system:record:export']"
         >导出</el-button>

@@ -29,18 +29,17 @@
         ></el-date-picker>
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+        <el-button type="primary" @click="handleQuery">搜索</el-button>
+        <el-button  @click="resetQuery">重置</el-button>
       </el-form-item>
     </el-form>
 
-    <el-row :gutter="10" class="mb8">
+    <el-row :gutter="0" class="mb8">
       <el-col :span="1.5">
         <el-button
           type="primary"
           plain
-          icon="el-icon-plus"
-          size="mini"
+          size="small"
           @click="handleAdd"
           v-hasPermi="['system:record:add']"
         >新增</el-button>
@@ -49,8 +48,7 @@
         <el-button
           type="success"
           plain
-          icon="el-icon-edit"
-          size="mini"
+          size="small"
           :disabled="single"
           @click="handleUpdate"
           v-hasPermi="['system:record:edit']"
@@ -60,8 +58,7 @@
         <el-button
           type="danger"
           plain
-          icon="el-icon-delete"
-          size="mini"
+          size="small"
           :disabled="multiple"
           @click="handleDelete"
           v-hasPermi="['system:record:remove']"
@@ -71,8 +68,7 @@
         <el-button
           type="warning"
           plain
-          icon="el-icon-download"
-          size="mini"
+          size="small"
           @click="handleExport"
           v-hasPermi="['system:record:export']"
         >导出</el-button>
@@ -110,16 +106,14 @@
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
-            size="mini"
+            size="small"
             type="text"
-            icon="el-icon-edit"
             @click="handleUpdate(scope.row)"
             v-hasPermi="['system:record:edit']"
           >修改</el-button>
           <el-button
-            size="mini"
+            size="small"
             type="text"
-            icon="el-icon-delete"
             @click="handleDelete(scope.row)"
             v-hasPermi="['system:record:remove']"
           >删除</el-button>
@@ -136,13 +130,13 @@
     />
 
     <!-- 添加或修改外出登记对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="80px">
+    <el-dialog :title="title" v-model="open" width="500px">
+      <el-form :model="form" :rules="rules" label-width="80px">
         <el-form-item label="客户ID" prop="clientId">
-          <el-input v-model="form.clientId" placeholder="请输入客户ID" />
+          <el-input v-model="form.clientId" @input="updateForm" placeholder="请输入客户ID" />
         </el-form-item>
         <el-form-item label="原因" prop="reason">
-          <el-input v-model="form.reason" placeholder="请输入原因" />
+          <el-input v-model="form.reason" @input="updateForm" placeholder="请输入原因" />
         </el-form-item>
         <el-form-item label="外出时间" prop="outingTime">
           <el-date-picker clearable
@@ -161,10 +155,12 @@
           </el-date-picker>
         </el-form-item>
       </el-form>
-      <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="submitForm">确 定</el-button>
-        <el-button @click="cancel">取 消</el-button>
-      </div>
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button type="primary" @click="submitForm">确 定</el-button>
+          <el-button @click="cancel">取 消</el-button>
+        </span>
+      </template>
     </el-dialog>
   </div>
 </template>
@@ -174,6 +170,9 @@ import { listRecord, getRecord, delRecord, addRecord, updateRecord } from "@/api
 
 export default {
   name: "Record",
+  components: {
+    RightToolbar, // 注册组件
+  },
   data() {
     return {
       // 遮罩层
@@ -205,9 +204,28 @@ export default {
         actualReturnTime: null,
       },
       // 表单参数
-      form: {},
+      form: {
+        clientId: null,
+        reason: null,
+        outingTime: null,
+        expectedReturnTime: null,
+      },
       // 表单校验
       rules: {
+        clientId: [
+          { required: true, message: "请输入客户ID", trigger: "blur" },
+          { min: 1, max: 20, message: "客户ID长度应在1到20之间", trigger: "blur" },
+        ],
+        reason: [
+          { required: true, message: "请输入原因", trigger: "blur" },
+          { min: 1, max: 100, message: "原因长度应在1到100之间", trigger: "blur" },
+        ],
+        outingTime: [
+          { required: true, message: "请选择外出时间", trigger: "change" },
+        ],
+        expectedReturnTime: [
+          { required: true, message: "请选择返回时间", trigger: "change" },
+        ],
       }
     };
   },
@@ -284,25 +302,26 @@ export default {
       });
     },
     /** 提交按钮 */
-    submitForm() {
-      this.$refs["form"].validate(valid => {
-        if (valid) {
-          if (this.form.id != null) {
-            updateRecord(this.form).then(response => {
-              this.$modal.msgSuccess("修改成功");
-              this.open = false;
-              this.getList();
-            });
-          } else {
-            addRecord(this.form).then(response => {
-              this.$modal.msgSuccess("新增成功");
-              this.open = false;
-              this.getList();
-            });
-          }
-        }
-      });
-    },
+submitForm() {
+  this.$refs["form"].validate(valid => {
+    if (valid) {
+      console.log('表单数据:', this.form);
+      if (this.form.id != null) {
+        updateRecord(this.form).then(response => {
+          this.$modal.msgSuccess("修改成功");
+          this.open = false;
+          this.getList();
+        });
+      } else {
+        addRecord(this.form).then(response => {
+          this.$modal.msgSuccess("新增成功");
+          this.open = false;
+          this.getList();
+        });
+      }
+    }
+  });
+},
     /** 删除按钮操作 */
     handleDelete(row) {
       const ids = row.id || this.ids;

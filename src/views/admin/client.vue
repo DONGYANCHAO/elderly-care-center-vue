@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+    <el-form :model="queryParams" ref="queryForm"  :inline="true" v-show="showSearch" label-width="68px">
       <el-form-item label="姓名" prop="name">
         <el-input
           v-model="queryParams.name"
@@ -19,8 +19,8 @@
         />
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+        <el-button type="primary" @click="handleQuery">搜索</el-button>
+        <el-button @click="resetQuery">重置</el-button>
       </el-form-item>
     </el-form>
 
@@ -29,8 +29,6 @@
         <el-button
           type="primary"
           plain
-          icon="el-icon-plus"
-          size="mini"
           @click="handleAdd"
           v-hasPermi="['system:client:add']"
         >新增</el-button>
@@ -39,8 +37,6 @@
         <el-button
           type="success"
           plain
-          icon="el-icon-edit"
-          size="mini"
           :disabled="single"
           @click="handleUpdate"
           v-hasPermi="['system:client:edit']"
@@ -50,8 +46,6 @@
         <el-button
           type="danger"
           plain
-          icon="el-icon-delete"
-          size="mini"
           :disabled="multiple"
           @click="handleDelete"
           v-hasPermi="['system:client:remove']"
@@ -61,8 +55,6 @@
         <el-button
           type="warning"
           plain
-          icon="el-icon-download"
-          size="mini"
           @click="handleExport"
           v-hasPermi="['system:client:export']"
         >导出</el-button>
@@ -91,7 +83,7 @@
           <span>{{ formatDate(scope.row.endTime) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="楼栋号" :align="center" prop="buildingId"  width="70"/>
+      <el-table-column label="楼栋号" align="center" prop="buildingId"  width="70"/>
       <el-table-column label="房间号" align="center" prop="roomId" width="70" />
       <el-table-column label="床位号" align="center" prop="bedId"  width="70"/>
       <el-table-column label="老人状态" align="center" prop="careType" width="80"/>
@@ -169,8 +161,6 @@
 </template>
 
 <script>
-import axios from 'axios';
-
 export default {
   name: "Client",
   data() {
@@ -293,14 +283,10 @@ export default {
       this.loading = true;
       // 模拟API请求
       setTimeout(() => {
-        axios.get("http://localhost:9000/admin/find",{
-          params:{
-            name: this.queryParams.name,
-            idNumber: this.queryParams.idNumber
-          }
-        }).then(res => {
-          this.clientList = res.data.data
-        })
+        this.clientList = [
+          { id: 1, name: '张三', age: 30, gender: '男', idNumber: '123456789012345678', bloodType: 'A', familyContact: '12345678901', phone: '12345678901', startTime: '2022-01-01', endTime: '2022-12-31', buildingId: '1', roomId: '101', bedId: '1', careType: '自理' },
+          { id: 2, name: '李四', age: 40, gender: '女', idNumber: '123456789012345679', bloodType: 'B', familyContact: '12345678902', phone: '12345678902', startTime: '2022-02-01', endTime: '2022-11-30', buildingId: '2', roomId: '102', bedId: '2', careType: '半自理' }
+        ];
         this.total = this.clientList.length;
         this.loading = false;
       }, 1000);
@@ -334,9 +320,7 @@ export default {
     },
     /** 重置按钮操作 */
     resetQuery() {
-      this.resetForm("queryForm");
-      this.queryParams.name = null
-      this.queryParams.idNumber = null
+      this.reset(); // Reset the form data
       this.handleQuery();
     },
     // 多选框选中数据

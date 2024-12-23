@@ -15,8 +15,8 @@
             <option value="1">管理员</option>
           </select>
           <div style="width: 70%; display: flex; flex-direction: column; ">
-            <button @click="login" style="padding: 10px; margin-bottom: 10px; width: 100%; margin: auto; align-items: center;">登录</button>
-            <router-link to="/register" class="register-link" style="color: #4a90e2; text-decoration: none; text-align: right;">注册</router-link>
+            <button @click="login" style=" margin-bottom: 5px; width: 328px; margin-left: -10px; align-items: center;">登录</button>
+            <router-link to="/register" class="register-link" style="color: #4a90e2; margin-bottom: 10px;text-decoration: none; text-align: right;">注册</router-link>
           </div>
         </div>
       </div>
