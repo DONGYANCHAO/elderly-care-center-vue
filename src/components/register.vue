@@ -81,16 +81,16 @@ export default {
         ],
         password: [
           { required: true, message: '请输入密码', trigger: 'change' },
-          { min: 6, max: 20, message: '密码的长度为6-20位', trigger: 'blur' },
+          { min: 4, max: 20, message: '密码的长度为4-20位', trigger: 'blur' },
         ],
         confirmPassword: [
           { required: true, message: '请再次输入密码', trigger: 'change' },
-          { min: 6, max: 20, message: '密码的长度为6-20位', trigger: 'blur' },
+          { min: 4, max: 20, message: '密码的长度为4-20位', trigger: 'blur' },
           { validator: validateConfirmPassword, trigger: 'change' },
         ],
         name: [
           { required: true, message: '请输入姓名', trigger: 'change' },
-          { min: 2, max: 4, message: '姓名的长度为2-4位', trigger: 'blur' },
+          { min: 2, max: 10, message: '姓名的长度为2-10位', trigger: 'blur' },
         ],
         contactInfo: [
           { required: true, message: '请输入电话号码', trigger: 'change' },
