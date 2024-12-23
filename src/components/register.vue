@@ -100,12 +100,7 @@ export default {
         ],
         contactInfo: [
           { required: true, message: "请输入电话号码", trigger: "change" },
-          {
-            min: 11,
-            max: 11,
-            message: "电话号码的长度为11位",
-            trigger: "blur",
-          },
+          { min: 11, max: 11, message: "电话号码的长度为11位", trigger: "blur"},
         ],
       },
     };
