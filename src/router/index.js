@@ -17,6 +17,12 @@ const routes = [
     component: () => import('@/views/test.vue')
   },
   {
+    path: '/nurseparder',
+    name: 'nurseparder',
+    component: () => import('@/views/nurse/nurseparder.vue'),
+    children:[]
+  },
+  {
     path: '/parder',
     name: 'parder',
     component: () => import('@/views/admin/parder.vue'),
