@@ -13,34 +13,30 @@
           @close="handleClose"
           background-color="#001529"
           text-color="#fff"
-          active-text-color="#409EFF"
           :collapse-transition="false"
           router>
           <el-sub-menu index="1">
             <template #title>
               <i class="el-icon-location"></i>
-              <span>用户管理</span>
+              <span>健康管家</span>
             </template>
             <el-menu-item-group>
-                <el-menu-item index="/outingrecord" :class="{ 'is-active': $route.path === '/outingrecord' }">外出登记</el-menu-item>
+                <el-menu-item index="/" :class="{ 'is-active': $route.path === '/' }">日常护理</el-menu-item>
             </el-menu-item-group>
             <el-menu-item-group>
-              <el-menu-item index="/withdrawalrecord" :class="{ 'is-active': $route.path === '/withdrawalrecord' }">退住登记</el-menu-item>
-            </el-menu-item-group>
-            <el-menu-item-group >
-              <el-menu-item index="/client" :class="{ 'is-active': $route.path === '/client' }">入住登记</el-menu-item>
+              <el-menu-item index="/" :class="{ 'is-active': $route.path === '/' }">护理记录</el-menu-item>
             </el-menu-item-group>
           </el-sub-menu>
           <el-sub-menu index="2">
             <template #title>
               <i class="el-icon-location"></i>
-              <span>床位管理</span>
+              <span>客户管理</span>
             </template>
             <el-menu-item-group>
-                <el-menu-item index="/badview" :class="{ 'is-active': $route.path === '/badview' }">床位示意图</el-menu-item>
+                <el-menu-item index="/outingapply" :class="{ 'is-active': $route.path === '/outingapply' }">外出申请</el-menu-item>
             </el-menu-item-group>
             <el-menu-item-group>
-                <el-menu-item index="/badcontroller" :class="{ 'is-active': $route.path === '/badcontroller' }">床位管理</el-menu-item>
+                <el-menu-item index="/badcontroller" :class="{ 'is-active': $route.path === '/badcontroller' }">退住申请</el-menu-item>
             </el-menu-item-group>
           </el-sub-menu>
           

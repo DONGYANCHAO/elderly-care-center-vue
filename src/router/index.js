@@ -20,7 +20,14 @@ const routes = [
     path: '/nurseparder',
     name: 'nurseparder',
     component: () => import('@/views/nurse/nurseparder.vue'),
-    children:[]
+    children:[
+      {
+        path: '/outingapply',
+        name: 'outingapply', 
+        component: () => import('@/views/nurse/outingapply.vue'),
+        meta: { dict: { type: {} } } // 添加 dict type 元数据
+      },
+    ]
   },
   {
     path: '/parder',
