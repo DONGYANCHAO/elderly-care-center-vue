@@ -26,20 +26,12 @@
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
         <el-button
-          type="primary"
-          plain
-          @click="handleAdd"
-          v-hasPermi="['system:record:add']"
-        >新增</el-button>
-      </el-col>
-      <el-col :span="1.5">
-        <el-button
           type="success"
           plain
           :disabled="single"
           @click="handleUpdate"
           v-hasPermi="['system:record:edit']"
-        >修改</el-button>
+        >审核</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -50,19 +42,11 @@
           v-hasPermi="['system:record:remove']"
         >删除</el-button>
       </el-col>
-      <el-col :span="1.5">
-        <el-button
-          type="warning"
-          plain
-          @click="handleExport"
-          v-hasPermi="['system:record:export']"
-        >导出</el-button>
-      </el-col>
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="recordList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />
+    <el-table  :data="recordList" @selection-change="handleSelectionChange">
+      <el-table-column type="selection" width="55" align="center"   @selection-change="handleRowClick"/>
       <el-table-column label="客户姓名" align="center" prop="name" />
       <el-table-column label="退住状态" align="center" prop="withdrawType" />
       <el-table-column label="原因" align="center" prop="reason" />
@@ -85,25 +69,26 @@
     <!-- 添加或修改退住登记对话框 -->
     <el-dialog :title="title" v-model="open" width="500px" append-to-body>
       <el-form ref="recordRef" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="客户ID" prop="clientId">
-          <el-input v-model="form.clientId" placeholder="请输入客户ID" />
+        <el-form-item label="客户ID" prop="id">
+          <el-input v-model="form.id" disabled />
         </el-form-item>
         <el-form-item label="原因" prop="reason">
-          <el-input v-model="form.reason" placeholder="请输入原因" />
+          <el-input v-model="form.reason" disabled />
         </el-form-item>
         <el-form-item label="退住时间" prop="withdrawalTime">
           <el-date-picker clearable
             v-model="form.withdrawalTime"
             type="date"
             value-format="YYYY-MM-DD"
-            placeholder="请选择退住时间">
+            placeholder="请选择退住时间"
+            disabled>
           </el-date-picker>
         </el-form-item>
       </el-form>
       <template #footer>
         <div class="dialog-footer">
-          <el-button type="primary" @click="submitForm">确 定</el-button>
-          <el-button @click="cancel">取 消</el-button>
+          <el-button type="primary" @click="submitForm">通 过</el-button>
+          <el-button @click="cancel">不通过</el-button>
         </div>
       </template>
     </el-dialog>
@@ -112,6 +97,7 @@
 
 <script setup name="Record">
 import axios from 'axios';
+import { ElMessage } from 'element-plus';
 import { ref, reactive, toRefs, getCurrentInstance } from 'vue'
 
 const { proxy } = getCurrentInstance();
@@ -130,6 +116,7 @@ const single = ref(true);
 const multiple = ref(true);
 const total = ref(4); // 根据实际数据量调整
 const title = ref("");
+const selectedRow = ref(null);
 
 const data = reactive({
   form: {},
@@ -208,25 +195,31 @@ function resetQuery() {
 // 多选框选中数据
 function handleSelectionChange(selection) {
   ids.value = selection.map(item => item.id);
-  single.value = selection.length != 1;
-  multiple.value = !selection.length;
+  single.value = selection.length !== 1;
+  multiple.value = selection.length === 1;
+  if (selection.length === 1) {
+    handleRowClick(selection[0])
+  } else {
+    selectedRow.value = null
+  }
 }
 
-/** 新增按钮操作 */
-function handleAdd() {
-  reset();
-  open.value = true;
-  title.value = "添加退住登记";
-}
+function handleRowClick (row) {
+  selectedRow.value = row;
+  console.log(selectedRow.value);
+};
 
-/** 修改按钮操作 */
-function handleUpdate(row) {
-  reset();
-  const _id = row.id || ids.value;
-  // 模拟获取数据
-  form.value = {};
-  open.value = true;
-  title.value = "修改退住登记";
+/** 审核按钮操作 */
+function handleUpdate() {
+  const row = selectedRow.value;
+  if (row) {
+    Object.assign(form.value, row);
+    console.log(form.value);
+    open.value = true;
+    title.value = "审核退住登记";
+  } else {
+    proxy.$modal.msgError("请先选择一条记录进行审核");
+  }
 }
 
 /** 提交按钮 */
@@ -235,11 +228,11 @@ function submitForm() {
     proxy.$refs["recordRef"].validate(valid => {
       if (valid) {
         if (form.value.id != null) {
-          proxy.$modal.msgSuccess("修改成功");
+          ElMessage.Success("修改成功");
           open.value = false;
           getList();
         } else {
-          proxy.$modal.msgSuccess("新增成功");
+          ElMessage.Success("新增成功");
           open.value = false;
           getList();
         }
@@ -256,15 +249,6 @@ function handleDelete(row) {
       getList();
       proxy.$modal.msgSuccess("删除成功");
     }).catch(() => {});
-  }
-}
-
-/** 导出按钮操作 */
-function handleExport() {
-  if (proxy && proxy.download) {
-    proxy.download('system/record/export', {
-      ...queryParams.value
-    }, `record_${new Date().getTime()}.xlsx`);
   }
 }
 
