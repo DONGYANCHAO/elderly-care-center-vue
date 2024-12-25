@@ -17,6 +17,19 @@ const routes = [
     component: () => import('@/views/test.vue')
   },
   {
+    path: '/nurseparder',
+    name: 'nurseparder',
+    component: () => import('@/views/nurse/nurseparder.vue'),
+    children:[
+      {
+        path: '/outingapply',
+        name: 'outingapply', 
+        component: () => import('@/views/nurse/outingapply.vue'),
+        meta: { dict: { type: {} } } // 添加 dict type 元数据
+      },
+    ]
+  },
+  {
     path: '/parder',
     name: 'parder',
     component: () => import('@/views/admin/parder.vue'),

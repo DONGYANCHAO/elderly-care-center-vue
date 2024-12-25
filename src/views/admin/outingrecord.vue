@@ -46,18 +46,11 @@
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
         <el-button
-          type="primary"
-          plain
-          @click="handleAdd"
-        >新增</el-button>
-      </el-col>
-      <el-col :span="1.5">
-        <el-button
           type="success"
           plain
           :disabled="single"
           @click="handleUpdate"
-        >修改</el-button>
+        >审批</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -67,13 +60,7 @@
           @click="handleDelete"
         >删除</el-button>
       </el-col>
-      <el-col :span="1.5">
-        <el-button
-          type="warning"
-          plain
-          @click="handleExport"
-        >导出</el-button>
-      </el-col>
+
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
@@ -118,24 +105,21 @@
       @pagination="getList"
     />
 
-    <!-- 添加或修改外出登记对话框 -->
+    <!-- 审批外出登记对话框 -->
     <el-dialog v-model="open " :title="title" width="500px">
       <el-form ref="formRef" :model="form" :rules="rules" label-width="80px">
         <el-form-item label="客户姓名" prop="name">
-          <el-input v-model="form.name" placeholder="请输入客户姓名" />
-        </el-form-item>
-        <el-form-item label="客户身份证号" prop="idNumber">
-          <el-input v-model="form.idNumber" placeholder="请输入客户身份证号" />
+          <el-input v-model="form.name" disabled/>
         </el-form-item>
         <el-form-item label="原因" prop="reason">
-          <el-input v-model="form.reason" placeholder="请输入原因" />
+          <el-input v-model="form.reason"   disabled/>
         </el-form-item>
         <el-form-item label="外出时间" prop="outingTime">
           <el-date-picker clearable
             v-model="form.outingTime"
             type="date"
             value-format="YYYY-MM-DD"
-            placeholder="请选择外出时间">
+            disabled>
           </el-date-picker>
         </el-form-item>
         <el-form-item label="返回时间" prop="expectedReturnTime">
@@ -143,33 +127,16 @@
             v-model="form.expectedReturnTime"
             type="date"
             value-format="YYYY-MM-DD"
-            placeholder="请选择返回时间">
+            disabled>
           </el-date-picker>
         </el-form-item>
-        <el-form-item label="实际返回时间" prop="actualReturnTime">
-          <el-date-picker clearable
-            v-model="form.actualReturnTime"
-            type="date"
-            value-format="YYYY-MM-DD"
-            placeholder="请选择返回时间">
-          </el-date-picker>
-        </el-form-item>
-        <el-form-item label="状态" prop="approvalStatus">
-          <el-select 
-            v-model="form.approvalStatus"
-            style="width: 150px;"
-            placeholder="请选择"
-            clearable
-            >
-            <el-option label="通过" value="1"/>
-            <el-option label="不通过" value="0"/>
-          </el-select>
-        </el-form-item>
+      
+      
       </el-form>
       <template #footer>
         <div class="dialog-footer">
-          <el-button type="primary" @click="submitForm">确 定</el-button>
-          <el-button @click="cancel">取 消</el-button>
+          <el-button type="primary" @click="passapply">通 过</el-button>
+          <el-button @click="cancel">不通过</el-button>
         </div>
       </template>
     </el-dialog>
@@ -187,7 +154,12 @@ const single = ref(true)
 const multiple = ref(true)
 const showSearch = ref(true)
 const total = ref(0)
-const recordList = ref([])
+const recordList = ref([
+{ name: '张三', reason: '探亲', outingTime: '2023-10-01', expectedReturnTime: '2023-10-10', actualReturnTime: '2023-10-09', approvalStatus: 1, approvalTime: '2023-09-30', approvalPerson: '李四' },
+  { name: '李四', reason: '旅游', outingTime: '2023-10-05', expectedReturnTime: '2023-10-15', actualReturnTime: '2023-10-14', approvalStatus: 1, approvalTime: '2023-10-01', approvalPerson: '王五' },
+  { name: '王五', reason: '出差', outingTime: '2023-10-03', expectedReturnTime: '2023-10-12', actualReturnTime: '2023-10-11', approvalStatus: 0, approvalTime: '2023-10-02', approvalPerson: '赵六' }
+
+])
 const title = ref('')
 const open = ref(false)
 const daterangeActualReturnTime = ref([])
@@ -267,7 +239,8 @@ const getList = () => {
   }, 500)
 }
 
-// 取消按钮
+//.............................................................................................................
+// 不通过按钮(需更改)
 const cancel = () => {
   open.value = false
   reset()
@@ -315,12 +288,7 @@ const handleSelectionChange = (selection) => {
   }
 }
 
-/** 新增按钮操作 */
-const handleAdd = () => {
-  reset()
-  open.value = true
-  title.value = "添加外出登记"
-}
+
 
 const selectedRow = ref(null);
 
@@ -336,9 +304,10 @@ const handleUpdate = () => {
   title.value = "修改外出登记";
 }
 
-/** 提交按钮 */
+//****************************************************************************************** */
+/** 提交按钮 （需更改）*/
 const formRef = ref(null)
-const submitForm = () => {
+const passapply = () => {
   formRef.value.validate(valid => {
     if (!valid) {
       ElMessage.error(form.id ? "修改失败" : "新增失败")
@@ -398,8 +367,5 @@ const handleDelete = (row) => {
     .catch(() => {})
 }
 
-/** 导出按钮操作 */
-const handleExport = () => {
-  ElMessage.success('导出成功')
-}
+
 </script>

@@ -13,7 +13,6 @@
           @close="handleClose"
           background-color="#001529"
           text-color="#fff"
-          active-text-color="#409EFF"
           :collapse-transition="false"
           router>
           <el-sub-menu index="1">
