@@ -1,9 +1,9 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryRef" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="客户姓名" prop="clientId">
+      <el-form-item label="客户姓名" prop="name">
         <el-input
-          v-model="queryParams.clientId"
+          v-model="queryParams.name"
           placeholder="请输入客户姓名"
           clearable
           @keyup.enter="handleQuery"
@@ -48,14 +48,29 @@
     <el-table  :data="recordList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center"   @selection-change="handleRowClick"/>
       <el-table-column label="客户姓名" align="center" prop="name" />
-      <el-table-column label="退住状态" align="center" prop="withdrawType" />
+      <el-table-column label="退住状态" align="center" prop="withdrawalType">
+        <template #default="scope">
+          <!-- 0 正常退住，1 死亡退住，2 保留床位 -->
+          <span>
+            {{ 
+            scope.row.withdrawalType===0?'正常退住':
+            scope.row.withdrawalType===1?'死亡退住' : '保留床位'
+            }}
+          </span>
+        </template>
+      </el-table-column>
       <el-table-column label="原因" align="center" prop="reason" />
-      <el-table-column label="退住时间" align="center" prop="withdrawTime" width="180">
+      <el-table-column label="退住时间" align="center" prop="withdrawalTime" width="180">
         <template #default="scope">
           <span>{{ formatDate(scope.row.withdrawalTime) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="审批状态" align="center" prop="approvalStatus" />
+      <el-table-column label="审批状态" align="center" prop="approvalStatus" >
+        <template #default="scope">
+          <!-- 0 未审批，1 已批准，2 已拒绝 -->
+          <span>{{ scope.row.approvalStatus===0?'未通过':'通过' }}</span>
+        </template>
+      </el-table-column>
     </el-table>
     
     <pagination
@@ -69,8 +84,18 @@
     <!-- 添加或修改退住登记对话框 -->
     <el-dialog :title="title" v-model="open" width="500px" append-to-body>
       <el-form ref="recordRef" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="客户ID" prop="id">
-          <el-input v-model="form.id" disabled />
+        <el-form-item label="客户姓名" prop="name">
+          <el-input v-model="form.name" placeholder="请输入客户姓名" />
+        </el-form-item>
+        <el-form-item label="客户身份证号" prop="idNumber">
+          <el-input v-model="form.idNumber" placeholder="请输入客户身份证号" />
+        </el-form-item>
+        <el-form-item label="退住状态" prop="withdrawalType">
+          <el-select v-model="form.withdrawalType" placeholder="请选择退住状态">
+            <el-option label="正常退住" value="0" />
+            <el-option label="死亡退住" value="1" />
+            <el-option label="保留床位" value="2" />
+          </el-select>
         </el-form-item>
         <el-form-item label="原因" prop="reason">
           <el-input v-model="form.reason" disabled />
@@ -83,6 +108,12 @@
             placeholder="请选择退住时间"
             disabled>
           </el-date-picker>
+        </el-form-item>
+        <el-form-item label="审批状态" prop="approvalStatus">
+          <el-select v-model="form.approvalStatus" placeholder="请选择审批状态">
+            <el-option label="未通过" value="0" />
+            <el-option label="通过" value="1" />
+          </el-select>
         </el-form-item>
       </el-form>
       <template #footer>
@@ -99,6 +130,7 @@
 import axios from 'axios';
 import { ElMessage } from 'element-plus';
 import { ref, reactive, toRefs, getCurrentInstance } from 'vue'
+import { ElMessage,ElMessageBox  } from 'element-plus';
 
 const { proxy } = getCurrentInstance();
 
@@ -125,6 +157,7 @@ const data = reactive({
     pageSize: 10,
     id: null,
     clientId: null,
+    name: null,
     reason: null,
     approvalStatus: null,
   },
@@ -146,9 +179,8 @@ function getList() {
   // 模拟API调用
   setTimeout(() => {
     // 获取数据
-    axios.get("http://localhost:9000/recode/getall")
+    axios.post("http://localhost:9000/recode/getall",queryParams.value)
       .then(res => {
-        console.log(res.data.data)
         recordList.value = res.data.data
       })
     total.value = recordList.value.length; // 根据实际数据量调整
@@ -244,10 +276,24 @@ function submitForm() {
 /** 删除按钮操作 */
 function handleDelete(row) {
   const _ids = row.id || ids.value;
-  if (proxy && proxy.$modal) {
-    proxy.$modal.confirm('是否确认删除退住登记编号为"' + _ids + '"的数据项？').then(() => {
-      getList();
-      proxy.$modal.msgSuccess("删除成功");
+  if (_ids.length > 0) {
+    ElMessageBox.confirm(
+      `是否确认删除退住登记编号为"${_ids}"的数据项？`,
+      '提示',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }
+    ).then(() => {
+      const ids = Array.isArray(_ids) ? _ids.join(",") : _ids;
+      axios.delete("http://localhost:9000/recode/deleteRecord",{
+        params:{ids: ids}
+      })
+        .then(() => {
+          ElMessage.success("删除成功");
+          getList();
+        });
     }).catch(() => {});
   }
 }
