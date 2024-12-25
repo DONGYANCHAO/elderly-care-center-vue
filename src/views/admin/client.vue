@@ -64,12 +64,15 @@
 
     <el-table v-loading="loading" :data="clientList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="姓名" align="center" prop="name" width="60" />
+      <el-table-column label="姓名" align="center" prop="name" width="80" />
       <el-table-column label="年龄" align="center" prop="age" width="60" />
       <el-table-column label="性别" align="center" prop="gender" width="60">
-        <template v-slot="scope">
-          <dict-tag :options="sexOptions" :value="scope.row.gender"/>
+        <template #default="scope">
+          <span>{{ scope.row.gender == 0 ? '女' : '男' }}</span>
         </template>
+        <!-- <template v-slot="scope">
+          <dict-tag :options="sexOptions" :value="scope.row.gender"/>
+        </template> -->
       </el-table-column>
       <el-table-column label="身份证号" align="center" prop="idNumber" />
       <el-table-column label="联系电话" align="center" prop="phone" />
@@ -130,7 +133,7 @@
           <el-date-picker clearable
             v-model="form.startTime"
             type="date"
-            value-format="yyyy-MM-dd"
+            value-format="YYYY-MM-DD"
             placeholder="请选择入住时间">
           </el-date-picker>
         </el-form-item>
@@ -138,7 +141,7 @@
           <el-date-picker clearable
             v-model="form.endTime"
             type="date"
-            value-format="yyyy-MM-dd"
+            value-format="YYYY-MM-DD"
             placeholder="请选择到期时间">
           </el-date-picker>
         </el-form-item>
@@ -161,6 +164,9 @@
 </template>
 
 <script>
+import axios from 'axios';
+import {ElMessage,ElMessageBox} from 'element-plus';
+
 export default {
   name: "Client",
   data() {
@@ -187,11 +193,11 @@ export default {
       sexOptions: [
         {
           value: "0",
-          label: "男"
+          label: "女"
         },
         {
           value: "1", 
-          label: "女"
+          label: "男"
         }
       ],
       // 查询参数
@@ -283,10 +289,15 @@ export default {
       this.loading = true;
       // 模拟API请求
       setTimeout(() => {
-        this.clientList = [
-          { id: 1, name: '张三', age: 30, gender: '男', idNumber: '123456789012345678', bloodType: 'A', familyContact: '12345678901', phone: '12345678901', startTime: '2022-01-01', endTime: '2022-12-31', buildingId: '1', roomId: '101', bedId: '1', careType: '自理' },
-          { id: 2, name: '李四', age: 40, gender: '女', idNumber: '123456789012345679', bloodType: 'B', familyContact: '12345678902', phone: '12345678902', startTime: '2022-02-01', endTime: '2022-11-30', buildingId: '2', roomId: '102', bedId: '2', careType: '半自理' }
-        ];
+        axios.get("http://localhost:9000/admin/find", {
+          params:{
+            name: this.queryParams.name,
+            idNumber: this.queryParams.idNumber
+          }
+        })
+        .then(res => {
+          this.clientList = res.data.data;
+        })
         this.total = this.clientList.length;
         this.loading = false;
       }, 1000);
@@ -321,6 +332,8 @@ export default {
     /** 重置按钮操作 */
     resetQuery() {
       this.reset(); // Reset the form data
+      this.queryParams.name = null;
+      this.queryParams.idNumber = null;
       this.handleQuery();
     },
     // 多选框选中数据
@@ -363,14 +376,18 @@ export default {
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
+          this.form.startTime = this.formatDate(this.form.startTime);
+          this.form.endTime = this.formatDate(this.form.endTime);
           if (this.form.id!= null) {
             // 模拟API请求
             setTimeout(() => {
               const index = this.clientList.findIndex(client => client.id === this.form.id);
               if (index!== -1) {
                 this.clientList.splice(index, 1, this.form);
-                this.$modal.msgSuccess("修改成功");
+                ElMessage.success("修改成功");
                 this.open = false;
+                console.log(this.form)
+                axios.put("http://localhost:9000/admin/update",this.form)
                 this.getList();
               }
             }, 500);
@@ -379,8 +396,9 @@ export default {
             setTimeout(() => {
               this.form.id = this.clientList.length + 1;
               this.clientList.push(this.form);
-              this.$modal.msgSuccess("新增成功");
+              ElMessage.success("新增成功")
               this.open = false;
+              axios.post("http://localhost:9000/admin/add",this.form)
               this.getList();
             }, 500);
           }
@@ -390,12 +408,20 @@ export default {
     /** 删除按钮操作 */
     handleDelete(row) {
       const ids = row.id || this.ids;
-      this.$modal.confirm('是否确认删除入住登记编号为"' + ids + '"的数据项？').then(() => {
+      ElMessageBox.confirm('是否确认删除入住登记编号为"' + ids + '"的数据项？').then(() => {
         // 模拟API请求
         setTimeout(() => {
+          const _ids = Array.isArray(ids) ? ids : [ids];
+          const idss = _ids.join(",");
+          console.log(idss);
+          axios.delete("http://localhost:9000/admin/delete", {
+            params: {
+              ids: idss
+            }
+          })
           this.clientList = this.clientList.filter(client => client.id!== ids);
           this.getList();
-          this.$modal.msgSuccess("删除成功");
+          ElMessage.success("删除成功");
         }, 500);
       }).catch(() => {});
     },
