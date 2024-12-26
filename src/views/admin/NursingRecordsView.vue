@@ -1,6 +1,5 @@
 <template>
   <div>
-    <h1>护理记录</h1>
     <el-form>
       <el-form-item label="客户姓名:">
         <el-input
@@ -14,12 +13,15 @@
       </el-form-item>
     </el-form>
 
+
+
     <el-table :data="filteredClients" style="width: 100%">
+      <el-table-column type="selection" align="center" width="55"/>
       <el-table-column prop="name" label="客户名字" />
       <el-table-column prop="contact" label="联系方式" />
       <el-table-column label="操作">
         <template #default="scope">
-          <el-button type="primary" size="small" @click="showNursingRecords(scope.row)">查询护理记录</el-button>
+          <el-button type="primary" size="small" @click="showNursingRecords(scope.row)">新增护理记录</el-button>
           <el-button type="danger" size="small" @click="removeNursingRecord(scope.row)">移除护理记录</el-button>
         </template>
       </el-table-column>
@@ -31,6 +33,8 @@
         <el-table-column prop="description" label="描述" />
       </el-table>
     </el-dialog>
+
+
   </div>
 </template>
 
