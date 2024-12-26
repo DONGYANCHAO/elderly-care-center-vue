@@ -259,11 +259,11 @@ function submitForm() {
     proxy.$refs["recordRef"].validate(valid => {
       if (valid) {
         if (form.value.id != null) {
-          ElMessage.Success("修改成功");
+          ElMessage.success("修改成功");
           open.value = false;
           getList();
         } else {
-          ElMessage.Success("新增成功");
+          ElMessage.success("新增成功");
           open.value = false;
           getList();
         }

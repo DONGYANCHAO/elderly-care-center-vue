@@ -111,12 +111,10 @@
             disabled>
           </el-date-picker>
         </el-form-item>
-      
-      
       </el-form>
       <template #footer>
         <div class="dialog-footer">
-          <el-button type="primary" @click="passapply">通 过</el-button>
+          <el-button type="primary" @click="pass">通 过</el-button>
           <el-button @click="cancel">不通过</el-button>
         </div>
       </template>
@@ -224,7 +222,14 @@ const getList = () => {
 // 不通过按钮(需更改)
 const cancel = () => {
   open.value = false
-  reset()
+  passApply(0)
+  getList()
+}
+// 通过按钮(需更改)
+const pass = () => {
+  open.value = false
+  passApply(1)
+  getList()
 }
 
 // 表单重置
@@ -285,13 +290,8 @@ const handleUpdate = () => {
 //****************************************************************************************** */
 /** 提交按钮 （需更改）*/
 const formRef = ref(null)
-const passapply = () => {
+const passApply = (status) => {
   formRef.value.validate(valid => {
-    if (!valid) {
-      ElMessage.error(form.id ? "修改失败" : "新增失败")
-      open.value = true
-      return
-    }
      // 格式化日期字段
      const formattedForm = {
       ...form,
@@ -300,32 +300,20 @@ const passapply = () => {
       actualReturnTime: form.actualReturnTime ? formatDate(form.actualReturnTime) : null,
       approvalTime: form.approvalTime ? formatDate(form.approvalTime) : null
     };
-    if (!form.id){
-      // 新增
-      open.value = false
-      axios.post("http://localhost:9000/admin/outingRecordAdd",formattedForm)
-        .then(res => {
+    formattedForm.approvalStatus = status;
+    // 修改
+    axios.post("http://localhost:9000/admin/outingRecordUpdate",formattedForm)
+      .then(res => {
           if (res.data.code === 0) {
             ElMessage.error(res.data.msg)
-          }else{
-            ElMessage.success(form.id ? "修改成功" : "新增成功")
+          } else {
+            ElMessage.success("修改成功")
+            open.value = false
           }
-        })
-    } else {
-      // 修改
-      axios.post("http://localhost:9000/admin/outingRecordUpdate",formattedForm)
-        .then(res => {
-            if (res.data.code === 0) {
-              ElMessage.error(res.data.msg)
-            } else {
-              ElMessage.success("修改成功")
-              open.value = false
-            }
-          })
-          .catch(() => {
-            ElMessage.error("修改失败")
-          })
-    }
+      })
+      .catch(() => {
+        ElMessage.error("修改失败")
+      })
     getList()
   })
 }
@@ -344,6 +332,4 @@ const handleDelete = (row) => {
     })
     .catch(() => {})
 }
-
-
 </script>
