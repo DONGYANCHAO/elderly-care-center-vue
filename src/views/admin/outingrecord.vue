@@ -1,25 +1,6 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" :inline="true" v-show="showSearch" label-width="68px">
-      <!-- <el-form-item label="Id" prop="id">
-        <el-input
-          v-model="queryParams.id"
-          placeholder="请输入Id"
-          clearable
-          @keyup.enter="handleQuery"
-        />
-      </el-form-item> 
-       <el-form-item label="返回时间">
-        <el-date-picker
-          v-model="daterangeActualReturnTime"
-          style="width: 240px"
-          value-format="yyyy-MM-dd"
-          type="daterange"
-          range-separator="-"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-        ></el-date-picker>
-      </el-form-item> -->
       <el-form-item label="客户姓名" prop="name">
         <el-input
           v-model="queryParams.name"
@@ -28,7 +9,7 @@
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item style="width: 120;" label="客户身份证号" prop="idNumber">
+      <el-form-item label="客户身份证号" prop="idNumber">
         <el-input
           v-model="queryParams.idNumber"
           placeholder="请输入客户姓名"
@@ -96,13 +77,13 @@
       <el-table-column label="审批人" align="center" prop="approvalPerson"  />
     
     </el-table>
-    
-    <pagination
+  
+    <el-pagination
       v-show="total>0"
       :total="total"
       v-model:page="queryParams.pageNum"
-      v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      v-model:page-size="queryParams.pageSize"
+      @current-change="handleQuery"
     />
 
     <!-- 审批外出登记对话框 -->
@@ -157,8 +138,8 @@ const total = ref(0)
 const recordList = ref([
 { name: '张三', reason: '探亲', outingTime: '2023-10-01', expectedReturnTime: '2023-10-10', actualReturnTime: '2023-10-09', approvalStatus: 1, approvalTime: '2023-09-30', approvalPerson: '李四' },
   { name: '李四', reason: '旅游', outingTime: '2023-10-05', expectedReturnTime: '2023-10-15', actualReturnTime: '2023-10-14', approvalStatus: 1, approvalTime: '2023-10-01', approvalPerson: '王五' },
-  { name: '王五', reason: '出差', outingTime: '2023-10-03', expectedReturnTime: '2023-10-12', actualReturnTime: '2023-10-11', approvalStatus: 0, approvalTime: '2023-10-02', approvalPerson: '赵六' }
-
+  { name: '王五', reason: '出差', outingTime: '2023-10-03', expectedReturnTime: '2023-10-12', actualReturnTime: '2023-10-11', approvalStatus: 0, approvalTime: '2023-10-02', approvalPerson: '赵六' },
+ 
 ])
 const title = ref('')
 const open = ref(false)
@@ -166,7 +147,7 @@ const daterangeActualReturnTime = ref([])
 
 const queryParams = reactive({
   pageNum: 1,
-  pageSize: 10,
+  pageSize: 3, 
   id: null,
   idNumber: null,
   name: null,
@@ -266,7 +247,6 @@ const reset = () => {
 
 /** 搜索按钮操作 */
 const handleQuery = () => {
-  queryParams.pageNum = 1
   getList()
 }
 
@@ -287,8 +267,6 @@ const handleSelectionChange = (selection) => {
     selectedRow.value = null
   }
 }
-
-
 
 const selectedRow = ref(null);
 

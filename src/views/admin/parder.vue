@@ -42,6 +42,34 @@
                 <el-menu-item index="/badcontroller" :class="{ 'is-active': $route.path === '/badcontroller' }">床位管理</el-menu-item>
             </el-menu-item-group>
           </el-sub-menu>
+          <el-sub-menu index="3">
+            <template #title>
+              <i class="el-icon-location"></i>
+              <span>护理管理</span>
+            </template>
+            <el-menu-item-group>
+                <el-menu-item index="/customerCareView" :class="{ 'is-active': $route.path === '/customerCareView' }">护理设置</el-menu-item>
+            </el-menu-item-group>
+            <el-menu-item-group>
+                <el-menu-item index="/nursinglevelView" :class="{ 'is-active': $route.path === '/nursinglevelView' }">护理级别</el-menu-item>
+            </el-menu-item-group>
+            <el-menu-item-group>
+                <el-menu-item index="/nursingProjectView" :class="{ 'is-active': $route.path === '/nursingProjectView' }">护理项目</el-menu-item>
+            </el-menu-item-group>
+            <el-menu-item-group>
+                <el-menu-item index="/nursingRecordsView" :class="{ 'is-active': $route.path === '/nursingRecordsView' }">护理记录</el-menu-item>
+            </el-menu-item-group>
+          </el-sub-menu>
+
+          <el-sub-menu index="5">
+            <template #title>
+              <i class="el-icon-location"></i>
+              <span>用户管理</span>
+            </template>
+            <el-menu-item-group>
+                <el-menu-item index="/basicDataView" :class="{ 'is-active': $route.path === '/basicDataView' }">基础数据维护</el-menu-item>
+            </el-menu-item-group>
+          </el-sub-menu>
           
         </el-menu>
       </el-aside>

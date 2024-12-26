@@ -36,7 +36,7 @@
                 <el-menu-item index="/outingapply" :class="{ 'is-active': $route.path === '/outingapply' }">外出申请</el-menu-item>
             </el-menu-item-group>
             <el-menu-item-group>
-                <el-menu-item index="/badcontroller" :class="{ 'is-active': $route.path === '/badcontroller' }">退住申请</el-menu-item>
+                <el-menu-item index="/nurseWithdra" :class="{ 'is-active': $route.path === '/nurseWithdra' }">退住申请</el-menu-item>
             </el-menu-item-group>
           </el-sub-menu>
           

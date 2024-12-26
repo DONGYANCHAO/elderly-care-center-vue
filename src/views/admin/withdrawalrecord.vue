@@ -128,7 +128,6 @@
 
 <script setup name="Record">
 import axios from 'axios';
-import { ElMessage } from 'element-plus';
 import { ref, reactive, toRefs, getCurrentInstance } from 'vue'
 import { ElMessage,ElMessageBox  } from 'element-plus';
 

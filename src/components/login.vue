@@ -37,7 +37,10 @@
     methods: {
       login() {
         // 登录逻辑
-        // console.log('登录信息:', this.username, this.password, this.role);
+        if (!this.username || !this.password || !this.role) {
+          alert('请输入用户名、密码和选择角色');
+          return;
+        }
         axios.post('http://localhost:9000/admin/login', {
           username: this.username,
           password: this.password,
@@ -46,7 +49,7 @@
         .then(response => {
           console.log(response.data);
           // 登录成功后跳转到首页
-          // this.$router.push('/');
+          this.$router.push('/parder');
           console.log("登陆成功")
         })
         .catch(error => {

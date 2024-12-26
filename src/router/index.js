@@ -11,11 +11,7 @@ const routes = [
     name: 'register',
     component: () => import('@/components/register.vue')
   },
-  {
-    path: '/test',
-    name: 'test',
-    component: () => import('@/views/test.vue')
-  },
+ 
   {
     path: '/nurseparder',
     name: 'nurseparder',
@@ -25,6 +21,12 @@ const routes = [
         path: '/outingapply',
         name: 'outingapply', 
         component: () => import('@/views/nurse/outingapply.vue'),
+        meta: { dict: { type: {} } } // 添加 dict type 元数据
+      },
+      {
+        path: '/nurseWithdra',
+        name: 'nurseWithdra', 
+        component: () => import('@/views/nurse/nurseWithdra.vue'),
         meta: { dict: { type: {} } } // 添加 dict type 元数据
       },
     ]
@@ -41,15 +43,42 @@ const routes = [
         meta: { dict: { type: {} } } // 添加 dict type 元数据
       },
       {
+        path: '/basicDataView',
+        name: 'basicDataView', 
+        component: () => import('@/views/admin/BasicDataView.vue'),
+        meta: { dict: { type: {} } } // 添加 dict type 元数据
+      },
+      {
         path: '/client',
         name: 'client', 
         component: () => import('@/views/admin/client.vue'),
         meta: { dict: { type: {} } } // 添加 dict type 元数据
       },
       {
+        path: '/customerCareView',
+        name: 'customerCareView', 
+        component: () => import('@/views/admin/CustomerCareView.vue'),
+        meta: { dict: { type: {} } } // 添加 dict type 元数据
+      },
+      {
         path: '/badview',
         name: 'badview', 
         component: () => import('@/views/admin/badview.vue'),
+      },
+      {
+        path: '/nursinglevelView',
+        name: 'nursinglevelView', 
+        component: () => import('@/views/admin/NursinglevelView.vue'),
+      },
+      {
+        path: '/nursingRecordsView',
+        name: 'nursingRecordsView', 
+        component: () => import('@/views/admin/NursingRecordsView.vue'),
+      },
+      {
+        path: '/nursingProjectView',
+        name: 'nursingProjectView', 
+        component: () => import('@/views/admin/NursingProjectView.vue'),
       },
       {
         path: '/badcontroller',
