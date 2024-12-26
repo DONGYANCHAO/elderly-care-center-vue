@@ -43,6 +43,12 @@ const routes = [
         meta: { dict: { type: {} } } // 添加 dict type 元数据
       },
       {
+        path: '/serviceObject',
+        name: 'serviceObject', 
+        component: () => import('@/views/admin/ServiceObject.vue'),
+        meta: { dict: { type: {} } } // 添加 dict type 元数据
+      },
+      {
         path: '/basicDataView',
         name: 'basicDataView', 
         component: () => import('@/views/admin/BasicDataView.vue'),

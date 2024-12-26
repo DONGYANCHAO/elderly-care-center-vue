@@ -1,0 +1,101 @@
+<template>
+  <div class="app-container">
+    <el-form :model="searchParams" ref="searchForm" :inline="true" label-width="120px">
+      <el-form-item label="客户姓名">
+        <el-input v-model="searchParams.name" placeholder="模糊查询" clearable @keyup.enter="fetchClients"></el-input>
+      </el-form-item>
+      <el-form-item>
+        <el-button type="primary" @click="fetchClients">查询</el-button>
+      </el-form-item>
+    </el-form>
+
+    <el-table :data="clients" style="width: 100%" @row-click="fetchServiceProjects">
+      <el-table-column label="客户姓名" prop="name"></el-table-column>
+      <el-table-column label="联系方式" prop="contact"></el-table-column>
+    </el-table>
+
+    <el-divider></el-divider>
+
+    <h3>已购买的护理服务项目</h3>
+    <el-table :data="serviceProjects" style="width: 100%">
+      <el-table-column label="服务项目名" prop="serviceName"></el-table-column>
+      <el-table-column label="状态" prop="status"></el-table-column>
+      <el-table-column label="到期时间" prop="expiryDate"></el-table-column>
+      <el-table-column label="数量" prop="quantity"></el-table-column>
+      <el-table-column label="操作">
+        <template #default="scope">
+          <el-button type="success" size="small" @click="renewService(scope.row)">续费</el-button>
+          <el-button type="danger" size="small" @click="removeService(scope.row)">移除</el-button>
+        </template>
+      </el-table-column>
+    </el-table>
+
+    <el-dialog title="购买护理项目" :visible.sync="dialogVisible">
+      <el-form :model="purchaseParams" ref="purchaseForm">
+        <el-form-item label="护理项目名">
+          <el-input v-model="purchaseParams.serviceName" placeholder="模糊查询" clearable @keyup.enter="fetchAvailableServices"></el-input>
+        </el-form-item>
+        <el-form-item label="数量">
+          <el-input-number v-model="purchaseParams.quantity" :min="1"></el-input-number>
+        </el-form-item>
+        <el-form-item label="服务到期时间">
+          <el-date-picker v-model="purchaseParams.expiryDate" type="date" placeholder="选择日期"></el-date-picker>
+        </el-form-item>
+      </el-form>
+      <span slot="footer" class="dialog-footer">
+        <el-button @click="dialogVisible = false">取 消</el-button>
+        <el-button type="primary" @click="addService">确 定</el-button>
+      </span>
+    </el-dialog>
+
+    <el-button type="primary" @click="dialogVisible = true">购买护理项目</el-button>
+  </div>
+</template>
+
+<script setup>
+import { ref } from 'vue';
+import axios from 'axios';
+
+const searchParams = ref({ name: '' });
+const clients = ref([]);
+const serviceProjects = ref([]);
+const dialogVisible = ref(false);
+const purchaseParams = ref({ serviceName: '', quantity: 1, expiryDate: new Date() });
+
+const fetchClients = async () => {
+  const response = await axios.get('/api/clients', { params: searchParams.value });
+  clients.value = response.data;
+};
+
+const fetchServiceProjects = async (client) => {
+  const response = await axios.get(`/api/clients/${client.id}/services`);
+  serviceProjects.value = response.data;
+};
+
+const renewService = async (service) => {
+  const newQuantity = prompt('请输入续费数量', '1');
+  const newExpiryDate = prompt('请输入新的到期时间', new Date().toISOString().split('T')[0]);
+  await axios.post(`/api/services/${service.id}/renew`, { quantity: newQuantity, expiryDate: newExpiryDate });
+  fetchServiceProjects(service.client);
+};
+
+const removeService = async (service) => {
+  await axios.delete(`/api/services/${service.id}`);
+  fetchServiceProjects(service.client);
+};
+
+const fetchAvailableServices = async () => {
+  const response = await axios.get('/api/services', { params: { name: purchaseParams.value.serviceName } });
+  // 处理可用服务的逻辑
+};
+
+const addService = async () => {
+  await axios.post(`/api/clients/${selectedClient.value.id}/services`, purchaseParams.value);
+  dialogVisible.value = false;
+  fetchServiceProjects(selectedClient.value);
+};
+</script>
+
+<style scoped>
+/* 添加样式 */
+</style>

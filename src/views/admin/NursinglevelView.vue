@@ -168,9 +168,9 @@ export default {
       selectedProjects: [],// 选中的项目
       selectedNursingLevel: '',// 选中的护理级别
       nursingLevelsProject: [
-        { value: 1, label: '初级护理' },
-        { value: 2, label: '中级护理' },
-        { value: 3, label: '高级护理' },
+        { value: 1, label: '一级护理' },
+        { value: 2, label: '二级护理' },
+        { value: 3, label: '三级护理' },
       ],// 护理级别下拉框数据,
       filteredNursingProjects: [],// 过滤后的护理项目
     };

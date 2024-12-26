@@ -56,7 +56,7 @@
         <el-form-item label="角色">
           <el-select v-model="form.role" placeholder="请选择角色">
             <el-option label="管理员" value="admin"></el-option>
-            <el-option label="用户" value="user"></el-option>
+            <el-option label="健康管家" value="user"></el-option>
           </el-select>
         </el-form-item>
       </el-form>

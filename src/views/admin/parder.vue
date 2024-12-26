@@ -60,6 +60,18 @@
                 <el-menu-item index="/nursingRecordsView" :class="{ 'is-active': $route.path === '/nursingRecordsView' }">护理记录</el-menu-item>
             </el-menu-item-group>
           </el-sub-menu>
+          <el-sub-menu index="4">
+            <template #title>
+              <i class="el-icon-location"></i>
+              <span>健康管家</span>
+            </template>
+            <el-menu-item-group>
+                <el-menu-item index="/serviceObject" :class="{ 'is-active': $route.path === '/serviceObject' }">设置服务对象 </el-menu-item>
+            </el-menu-item-group>
+            <el-menu-item-group>
+                <el-menu-item index="/serviceFocus" :class="{ 'is-active': $route.path === '/serviceFocus' }">服务关注 </el-menu-item>
+            </el-menu-item-group>
+          </el-sub-menu>
 
           <el-sub-menu index="5">
             <template #title>
