@@ -128,7 +128,6 @@
 
 <script setup name="Record">
 import axios from 'axios';
-import { ElMessage } from 'element-plus';
 import { ref, reactive, toRefs, getCurrentInstance } from 'vue'
 import { ElMessage,ElMessageBox  } from 'element-plus';
 
@@ -260,11 +259,11 @@ function submitForm() {
     proxy.$refs["recordRef"].validate(valid => {
       if (valid) {
         if (form.value.id != null) {
-          ElMessage.Success("修改成功");
+          ElMessage.success("修改成功");
           open.value = false;
           getList();
         } else {
-          ElMessage.Success("新增成功");
+          ElMessage.success("新增成功");
           open.value = false;
           getList();
         }

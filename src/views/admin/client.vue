@@ -99,6 +99,7 @@
       v-model:page="queryParams.pageNum"
       v-model:limit="queryParams.pageSize"
       @pagination="getList"
+      layout = "total, sizes, prev, pager, next, jumper"
     />
 
     <!-- 添加或修改入住登记对话框 -->
@@ -203,7 +204,7 @@ export default {
       // 查询参数
       queryParams: {
         pageNum: 1,
-        pageSize: 10,
+        pageSize: 3,
         name: null,
         age: null,
         gender: null,
@@ -413,7 +414,6 @@ export default {
         setTimeout(() => {
           const _ids = Array.isArray(ids) ? ids : [ids];
           const idss = _ids.join(",");
-          console.log(idss);
           axios.delete("http://localhost:9000/admin/delete", {
             params: {
               ids: idss
