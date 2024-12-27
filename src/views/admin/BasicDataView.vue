@@ -3,10 +3,16 @@
     <el-form>
       <el-form-item label="用户名">
         <el-input
-          v-model="search"
+          v-model="search.name"
           placeholder="请输入用户名"
           style="width: 200px; margin-bottom: 20px;"
         />
+        <el-form-item label="角色">
+          <el-select v-model="search.role" placeholder="请选择角色" style="width: 200px; margin-bottom: 20px;">
+            <el-option label="管理员" value=1 />
+            <el-option label="护工" value=2 />
+          </el-select>
+        </el-form-item>
         <el-button
          type="primary"
          @click="handleSearch"
@@ -55,8 +61,8 @@
         </el-form-item>
         <el-form-item label="角色">
           <el-select v-model="form.role" placeholder="请选择角色">
-            <el-option label="管理员" value="admin"></el-option>
-            <el-option label="健康管家" value="user"></el-option>
+            <el-option label="管理员" value=1></el-option>
+            <el-option label="健康管家" value=2></el-option>
           </el-select>
         </el-form-item>
       </el-form>
@@ -68,7 +74,7 @@
       </template>
     </el-dialog>
 
-     <!-- 新增弹出对话框 -->
+    <!-- 新增弹出对话框 -->
     <el-dialog title="新增用户信息" v-model="addDialogVisible" width="30%">
       <el-form :model="addForm" label-width="80px">
         <el-form-item label="用户名">
@@ -76,8 +82,8 @@
         </el-form-item>
         <el-form-item label="角色">
           <el-select v-model="addForm.role" placeholder="请选择角色">
-            <el-option label="管理员" value="admin"></el-option>
-            <el-option label="用户" value="user"></el-option>
+            <el-option label="管理员" value=1></el-option>
+            <el-option label="用户" value=2></el-option>
           </el-select>
         </el-form-item>
       </el-form>
@@ -105,36 +111,40 @@ export default {
         { id: 2, username: 'user2', role: 'user' },
         { id: 3, username: 'user3', role: 'guest' },
       ],
-      search: '',
+      search:{
+        name:'',
+        role: 1
+      },
       dialogVisible: false,
       addDialogVisible: false,
       form: {
         id: '',
         username: '',
-        role: ''
+        role: 1
       },
       addForm: {
         id: '',
         username: '',
-        role: ''
+        role: 1
       },
       filteredUsers: []
     };
   },
-  created() {
+  mounted() {
     this.fetchUsers();
   },
   methods: {
     async fetchUsers() {
       try {
-        // const response = await axios.get('/api/users'); // 假设后端API地址为 /api/users
-        // this.users = response.data;
-        // this.filteredUsers = response.data; // 初始化 filteredUsers
+        const response = await axios.get('http://localhost:9000/admin/findUsername',{params: this.search}); // 假设后端API地址为 /api/users
+        this.users = response.data.data;
+        this.filteredUsers = response.data.data; // 初始化 filteredUsers
         this.filteredUsers = this.users;
       } catch (error) {
         console.error('获取用户列表失败', error);
       }
     },
+    // 查询用户
     handleSearch() {
       this.filteredUsers = this.users.filter(user =>
         user.username.toLowerCase().includes(this.search.toLowerCase())

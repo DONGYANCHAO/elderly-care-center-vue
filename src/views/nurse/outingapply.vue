@@ -188,7 +188,7 @@ const multiple = ref(true)
 const showSearch = ref(true)
 const total = ref(0)
 const recordList = ref([
-{ name: '张三', reason: '探亲', outingTime: '2023-10-01', expectedReturnTime: '2023-10-10', actualReturnTime: '2023-10-09', approvalStatus: 1, approvalTime: '2023-09-30', approvalPerson: '李四' },
+  { name: '张三', reason: '探亲', outingTime: '2023-10-01', expectedReturnTime: '2023-10-10', actualReturnTime: '2023-10-09', approvalStatus: 1, approvalTime: '2023-09-30', approvalPerson: '李四' },
   { name: '李四', reason: '旅游', outingTime: '2023-10-05', expectedReturnTime: '2023-10-15', actualReturnTime: '2023-10-14', approvalStatus: 1, approvalTime: '2023-10-01', approvalPerson: '王五' },
   { name: '王五', reason: '出差', outingTime: '2023-10-03', expectedReturnTime: '2023-10-12', actualReturnTime: '2023-10-11', approvalStatus: 0, approvalTime: '2023-10-02', approvalPerson: '赵六' }
 
@@ -212,11 +212,11 @@ const form = reactive({
   id: null,
   name: null,
   idNumber: null,
-  clientId: null,
   reason: null,
   outingTime: null,
   expectedReturnTime: null,
   actualReturnTime: null,
+  clientId: null,
   approvalTime: null,
   approvalStatus: null,
   approvalPerson: null,
@@ -253,21 +253,13 @@ const formatDate = (date) => {
 
 /** 查询外出登记列表 */
 const getList = () => {
-  loading.value = true
-  if (daterangeActualReturnTime.value?.length) {
-    queryParams.params["beginActualReturnTime"] = daterangeActualReturnTime.value[0]
-    queryParams.params["endActualReturnTime"] = daterangeActualReturnTime.value[1]
-  }
-  // 模拟API调用
+  // API调用
   setTimeout(() => {
-    axios.post("http://localhost:9000/admin/outingRecordSearch",{
-      name: queryParams.name,
-      idNumber: queryParams.idNumber
-    })
+    axios.post("http://localhost:9000/nurse/getOutingInfo",queryParams)
       .then(res => {
         recordList.value = res.data.data
+        total.value = recordList.value[0].total
       })
-    total.value = recordList.value.length
     loading.value = false
   }, 500)
 }
@@ -305,6 +297,8 @@ const handleQuery = () => {
 /** 重置按钮操作 */
 const resetQuery = () => {
   daterangeActualReturnTime.value = []
+  queryParams.idNumber = null
+  queryParams.name = null
   handleQuery()
 }
 
@@ -327,16 +321,20 @@ const handleAdd = () => {
   title.value = "添加外出登记"
 }
 
+
 const selectedRow = ref(null);
 
 const handleRowClick = (row) => {
   selectedRow.value = row;
+  console.log(selectedRow);
 };
 
 /** 修改按钮操作 */
 const handleUpdate = () => {
   const row = selectedRow.value;
   Object.assign(form, row);
+  console.log('Selected Row:', row);
+  console.log('Form:', form);
   open.value = true;
   title.value = "修改外出登记";
 }
@@ -361,19 +359,20 @@ const submitForm = () => {
     if (!form.id){
       // 新增
       open.value = false
-      axios.post("http://localhost:9000/admin/outingRecordAdd",formattedForm)
+      axios.post("http://localhost:9000/nurse/insertOutingInfo",formattedForm)
         .then(res => {
+          console.log(formattedForm)
           if (res.data.code === 0) {
             ElMessage.error(res.data.msg)
           }else{
-            ElMessage.success(form.id ? "修改成功" : "新增成功")
-
+            ElMessage.success("新增成功")
           }
         })
     } else {
       // 修改
-      axios.post("http://localhost:9000/admin/outingRecordUpdate",formattedForm)
+      axios.post("http://localhost:9000/nurse/updateOutingInfo",formattedForm)
         .then(res => {
+          console.log(formattedForm)
             if (res.data.code === 0) {
               ElMessage.error(res.data.msg)
             } else {
@@ -395,7 +394,7 @@ const handleDelete = (row) => {
   const deleteIdss = ids.value.join(',');
   ElMessageBox.confirm('是否确认删除外出登记编号为"' + deleteIds + '"的数据项？')
     .then(() => {
-      axios.delete("http://localhost:9000/admin/outingRecordDelete",{
+      axios.delete("http://localhost:9000/nurse/deleteOutingRecord",{
         params:{ids: deleteIdss}
       })
       getList()
