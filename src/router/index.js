@@ -42,6 +42,13 @@ const routes = [
         component: () => import('@/views/admin/withdrawalrecord.vue'),
         meta: { dict: { type: {} } } // 添加 dict type 元数据
       },
+     
+      {
+        path: '/serviceFocus',
+        name: 'serviceFocus', 
+        component: () => import('@/views/admin/ServiceFocus.vue'),
+        meta: { dict: { type: {} } } // 添加 dict type 元数据
+      },
       {
         path: '/serviceObject',
         name: 'serviceObject', 

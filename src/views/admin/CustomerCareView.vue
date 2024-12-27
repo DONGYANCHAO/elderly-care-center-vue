@@ -35,9 +35,6 @@
         <el-option label="二级护理" value="level2" />
         <el-option label="三级护理" value="level3" />
       </el-select>
-      <el-table :data="careItems" style="width: 100%; margin-top: 10px;">
-        <el-table-column prop="name" label="护理项目" />
-      </el-table>
       <template #footer>
         <span class="dialog-footer">
           <el-button @click="careLevelDialogVisible = false">取 消</el-button>
@@ -70,8 +67,6 @@
 </template>
 
 <script>
-import axios from 'axios';
-
 export default {
   data() {
     return {
@@ -108,13 +103,15 @@ export default {
       });
       console.log('当前选中的客户:', selection);
     },
-    async fetchCustomers() {
-      try {
-        const response = await axios.get('/api/customers');
-        this.customers = response.data.map(customer => ({ ...customer, selected: false }));
-      } catch (error) {
-        console.error('获取客户信息失败', error);
-      }
+    fetchCustomers() {
+      // 模拟获取客户信息
+      this.customers = [
+        { id: 1, name: '张三', careLevel: 'level1', selected: false },
+        { id: 2, name: '李四', careLevel: 'level2', selected: false },
+        { id: 3, name: '王五', careLevel: '', selected: false },
+        { id: 4, name: '赵六', careLevel: 'level3', selected: false },
+        { id: 5, name: '孙七', careLevel: 'level1', selected: false }
+      ];
     },
     setCareLevel(customer) {
       this.selectedCustomer = customer;
@@ -122,35 +119,28 @@ export default {
       this.careItems = [];
       this.careLevelDialogVisible = true;
     },
-    async confirmSetCareLevel() {
-      try {
-        await axios.put(`/api/customers/${this.selectedCustomer.id}/care-level`, { careLevel: this.selectedCareLevel });
-        this.selectedCustomer.careLevel = this.selectedCareLevel;
-        this.careLevelDialogVisible = false;
-      } catch (error) {
-        console.error('设置护理级别失败', error);
-      }
+    confirmSetCareLevel() {
+      // 模拟设置护理级别
+      this.selectedCustomer.careLevel = this.selectedCareLevel;
+      this.careLevelDialogVisible = false;
     },
     modifyCareLevel(customer) {
-      // 这里可以添加修改护理级别的逻辑
+      // 模拟修改护理级别
+      console.log('修改护理级别:', customer);
     },
     batchAddCareItems() {
       this.addCareItemsDialogVisible = true;
     },
-    async confirmAddCareItems() {
-      try {
-        const selectedCustomers = this.customers.filter(customer => customer.selected);
-        for (const customer of selectedCustomers) {
-          if (!customer.careLevel) {
-            await axios.post(`/api/customers/${customer.id}/care-items`, this.careItemForm);
-          }
+    confirmAddCareItems() {
+      // 模拟批量添加护理项目
+      const selectedCustomers = this.customers.filter(customer => customer.selected);
+      for (const customer of selectedCustomers) {
+        if (!customer.careLevel) {
+          customer.careLevel = 'level1'; // 假设默认添加一级护理
         }
-        this.addCareItemsDialogVisible = false;
-      } catch (error) {
-        console.error('批量添加护理项目失败', error);
       }
+      this.addCareItemsDialogVisible = false;
     },
-
     batchRemoveCareLevel() {
       const selectedCustomers = this.customers.filter(customer => customer.selected);
       if (selectedCustomers.length === 0) {
@@ -158,26 +148,14 @@ export default {
         return;
       }
 
-      const customerIds = selectedCustomers.map(customer => customer.id);
-
-      axios.post('/api/customers/batch-remove-care-level', { customerIds })
-        .then(() => {
-          // 直接在前端更新数据
-          this.customers = this.customers.map(customer => {
-            if (customerIds.includes(customer.id)) {
-              return { ...customer, careLevel: '' };
-            }
-            return customer;
-          });
-          this.$message.success('护理级别移除成功');
-        })
-        .catch(error => {
-          console.error('批量移除护理级别失败', error);
-          this.$message.error('护理级别移除失败，请重试');
-        });
+      // 模拟批量移除护理级别
+      selectedCustomers.forEach(customer => {
+        customer.careLevel = '';
+      });
+      this.$message.success('护理级别移除成功');
     },
     handleSearch() {
-      // 这里可以添加搜索逻辑，例如重新过滤客户列表
+      // 模拟搜索逻辑
       console.log('搜索关键字:', this.searchName);
     }
   },

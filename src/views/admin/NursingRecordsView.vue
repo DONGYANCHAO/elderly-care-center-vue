@@ -21,7 +21,7 @@
       <el-table-column prop="contact" label="联系方式" />
       <el-table-column label="操作">
         <template #default="scope">
-          <el-button type="primary" size="small" @click="showNursingRecords(scope.row)">新增护理记录</el-button>
+          <el-button type="primary" size="small" @click="showNursingRecords(scope.row)">查看护理记录</el-button>
           <el-button type="danger" size="small" @click="removeNursingRecord(scope.row)">移除护理记录</el-button>
         </template>
       </el-table-column>

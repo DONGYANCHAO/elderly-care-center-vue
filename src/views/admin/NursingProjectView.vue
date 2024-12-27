@@ -6,8 +6,8 @@
         <el-input v-model="queryForm.name" placeholder="模糊查询"></el-input>
       </el-form-item>
       <el-form-item label="护理项目状态">
-        <el-select v-model="queryForm.status" placeholder="请选择状态" >
-          <el-option label="启用" value="enabled"></el-option>
+        <el-select v-model="queryForm.status" placeholder="请选择状态"   >
+          <el-option label="启用" value="enabled" ></el-option>
           <el-option label="停用" value="disabled"></el-option>
         </el-select>
       </el-form-item>

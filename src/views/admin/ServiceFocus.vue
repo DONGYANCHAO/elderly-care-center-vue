@@ -30,7 +30,7 @@
       </el-table-column>
     </el-table>
 
-    <el-dialog title="购买护理项目" :visible.sync="dialogVisible">
+    <el-dialog title="购买护理项目" v-model:visible="dialogVisible">
       <el-form :model="purchaseParams" ref="purchaseForm">
         <el-form-item label="护理项目名">
           <el-input v-model="purchaseParams.serviceName" placeholder="模糊查询" clearable @keyup.enter="fetchAvailableServices"></el-input>
@@ -42,10 +42,13 @@
           <el-date-picker v-model="purchaseParams.expiryDate" type="date" placeholder="选择日期"></el-date-picker>
         </el-form-item>
       </el-form>
-      <span slot="footer" class="dialog-footer">
+      <template #footer>
+        <span  class="dialog-footer">
         <el-button @click="dialogVisible = false">取 消</el-button>
         <el-button type="primary" @click="addService">确 定</el-button>
       </span>
+      </template>
+     
     </el-dialog>
 
     <el-button type="primary" @click="dialogVisible = true">购买护理项目</el-button>
