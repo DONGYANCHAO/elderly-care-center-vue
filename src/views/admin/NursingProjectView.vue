@@ -50,8 +50,8 @@
         </el-form-item>
         <el-form-item label="状态">
           <el-select v-model="projectForm.status" placeholder="请选择状态">
-            <el-option label="启用" value="enabled"></el-option>
-            <el-option label="停用" value="disabled"></el-option>
+            <el-option label="启用" value=1></el-option>
+            <el-option label="停用" value=0></el-option>
           </el-select>
         </el-form-item>
         <el-form-item label="执行周期">
@@ -82,7 +82,7 @@ export default {
     return {
       queryForm: {
         name: '',
-        status: 'enabled'
+        status: 1
       },
       projects: [],
       dialogVisible: false,
@@ -102,26 +102,26 @@ export default {
     resetForm() { // 添加重置表单的方法
       this.queryForm = {
         name: '',
-        status: 'enabled'
+        status: '1'
       };
     },
+    // 获取护理项目信息
     fetchData() {
-      axios.get('/api/projects', { params: this.queryForm })
+      axios.get('http://localhost:9000/careModel/findCareInfo', { params: this.queryForm })
         .then(response => {
-          this.projects = response.data;
+          this.projects = response.data.data;
         })
         .catch(error => {
           console.error('获取护理项目信息失败', error);
         });
     },
+    // 重置按钮
     fetchDataFirst() {
-      axios.get('/api/projects')
-        .then(response => {
-          this.projects = response.data;
-        })
-        .catch(error => {
-          console.error('获取护理项目信息失败', error);
-        });
+      this.queryForm = {
+        name: '',
+        status: '1'
+      };
+      this.fetchData();
     },
     addProject() {
       this.dialogVisible = true;
@@ -167,27 +167,7 @@ export default {
   },
   mounted() {
     this.fetchDataFirst();
-        // 填充一些示例数据
-        this.projects = [
-      {
-        id: '1',
-        name: '基础护理',
-        price: '100',
-        status: 'enabled',
-        executionCycle: '每周一次',
-        executionTimes: '10',
-        description: '提供基本的生活护理服务'
-      },
-      {
-        id: '2',
-        name: '专业护理',
-        price: '200',
-        status: 'disabled',
-        executionCycle: '每天一次',
-        executionTimes: '30',
-        description: '提供专业的医疗护理服务'
-      }
-    ];
+      this.fetchData();
   }
 };
 </script>
