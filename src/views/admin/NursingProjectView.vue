@@ -7,8 +7,8 @@
       </el-form-item>
       <el-form-item label="护理项目状态">
         <el-select v-model="queryForm.status" placeholder="请选择状态"   >
-          <el-option label="启用" value="enabled" ></el-option>
-          <el-option label="停用" value="disabled"></el-option>
+          <el-option label="启用" value="1" ></el-option>
+          <el-option label="停用" value="0"></el-option>
         </el-select>
       </el-form-item>
       <el-form-item>
@@ -21,7 +21,12 @@
       <el-table-column prop="id" label="编号"></el-table-column>
       <el-table-column prop="name" label="名称"></el-table-column>
       <el-table-column prop="price" label="价格"></el-table-column>
-      <el-table-column prop="status" label="状态"></el-table-column>
+      <el-table-column prop="status" label="状态">
+        <template #default="scope">
+          <span v-if="scope.row.status === 1">启用</span>
+          <span v-else>停用</span>
+        </template>
+      </el-table-column>
       <el-table-column prop="executionCycle" label="执行周期"></el-table-column>
       <el-table-column prop="executionTimes" label="执行次数"></el-table-column>
       <el-table-column prop="description" label="描述"></el-table-column>
@@ -104,12 +109,14 @@ export default {
         name: '',
         status: '1'
       };
+      this.fetchData();
     },
     // 获取护理项目信息
     fetchData() {
       axios.get('http://localhost:9000/careModel/findCareInfo', { params: this.queryForm })
         .then(response => {
           this.projects = response.data.data;
+          console.log(this.projects);
         })
         .catch(error => {
           console.error('获取护理项目信息失败', error);
@@ -129,7 +136,7 @@ export default {
         id: '',
         name: '',
         price: '',
-        status: 'enabled',
+        status: '1',
         executionCycle: '',
         executionTimes: '',
         description: ''
@@ -144,20 +151,20 @@ export default {
     saveProject() {
       if (this.editingIndex === -1) {
         // 添加新项目
-        axios.post('/api/projects', this.projectForm)
+        axios.post('http://localhost:9000/careModel/addCareService', this.projectForm)
           .then(response => {
-            this.projects.push(response.data);
             this.dialogVisible = false;
+            this.fetchData();
           })
           .catch(error => {
             console.error('添加护理项目失败', error);
           });
       } else {
         // 更新现有项目
-        axios.put(`/api/projects/${this.projectForm.id}`, this.projectForm)
+        axios.put('http://localhost:9000/careModel/updateCareService', this.projectForm)
           .then(response => {
-            this.projects.splice(this.editingIndex, 1, response.data);
             this.dialogVisible = false;
+            this.fetchData();
           })
           .catch(error => {
             console.error('更新护理项目失败', error);
