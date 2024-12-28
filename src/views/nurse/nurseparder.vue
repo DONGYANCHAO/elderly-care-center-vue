@@ -21,10 +21,10 @@
               <span>健康管家</span>
             </template>
             <el-menu-item-group>
-                <el-menu-item index="/" :class="{ 'is-active': $route.path === '/' }">日常护理</el-menu-item>
+                <el-menu-item index="/dailyCareView" :class="{ 'is-active': $route.path === '/dailyCareView' }">日常护理</el-menu-item>
             </el-menu-item-group>
             <el-menu-item-group>
-              <el-menu-item index="/" :class="{ 'is-active': $route.path === '/' }">护理记录</el-menu-item>
+              <el-menu-item index="/healthButlerNursingRecordsView" :class="{ 'is-active': $route.path === '/healthButlerNursingRecordsView' }">护理记录</el-menu-item>
             </el-menu-item-group>
           </el-sub-menu>
           <el-sub-menu index="2">

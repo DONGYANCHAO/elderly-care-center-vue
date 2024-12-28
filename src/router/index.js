@@ -24,6 +24,18 @@ const routes = [
         meta: { dict: { type: {} } } // 添加 dict type 元数据
       },
       {
+        path: '/healthButlerNursingRecordsView',
+        name: 'healthButlerNursingRecordsView', 
+        component: () => import('@/views/nurse/HealthButlerNursingRecordsView.vue'),
+        meta: { dict: { type: {} } } // 添加 dict type 元数据
+      },
+      {
+        path: '/dailyCareView',
+        name: 'dailyCareView', 
+        component: () => import('@/views/nurse/DailyCareView.vue'),
+        meta: { dict: { type: {} } } // 添加 dict type 元数据
+      },
+      {
         path: '/nurseWithdra',
         name: 'nurseWithdra', 
         component: () => import('@/views/nurse/nurseWithdra.vue'),
