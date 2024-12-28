@@ -146,9 +146,10 @@ export default {
     },
     // 查询用户
     handleSearch() {
-      this.filteredUsers = this.users.filter(user =>
-        user.username.toLowerCase().includes(this.search.toLowerCase())
-      );
+      this.fetchUsers();
+      // this.filteredUsers = this.users.filter(user =>
+      //   user.username.toLowerCase().includes(this.search.toLowerCase())
+      // );
     },
     handleEdit(index, row) {
       this.form = { ...row };

@@ -18,7 +18,7 @@
     <el-table :data="filteredClients" style="width: 100%">
       <el-table-column type="selection" align="center" width="55"/>
       <el-table-column prop="name" label="客户名字" />
-      <el-table-column prop="contact" label="联系方式" />
+      <el-table-column prop="phone" label="联系方式" />
       <el-table-column label="操作">
         <template #default="scope">
           <el-button type="primary" size="small" @click="showNursingRecords(scope.row)">查看护理记录</el-button>
@@ -29,7 +29,8 @@
 
     <el-dialog title="护理记录" v-model="dialogVisible" width="50%">
       <el-table :data="nursingRecords" style="width: 100%">
-        <el-table-column prop="date" label="日期" />
+        <el-table-column prop="name" label="项目名称"/>
+        <el-table-column prop="price" label="价格" />
         <el-table-column prop="description" label="描述" />
       </el-table>
     </el-dialog>
@@ -45,10 +46,7 @@ import { ElMessageBox } from 'element-plus'; // 引入 ElMessageBox
 export default {
   data() {
     return {
-      clients: [ 
-        { "id": 1, "name": "张三", "contact": "13800138000" },
-        { "id": 2, "name": "李四", "contact": "13900139000" }
-      ],
+      clients: [],
       searchName: '',
       dialogVisible: false,
       nursingRecords: [],
@@ -61,9 +59,6 @@ export default {
   methods: {
     async fetchClients() {
       try {
-        // const response = await axios.get('/api/clients');
-        // this.clients = response.data;
-        // this.filteredClients = response.data; // 初始化时设置为所有客户
         this.filteredClients = this.clients
       } catch (error) {
         console.error('获取客户信息失败', error);
@@ -71,23 +66,19 @@ export default {
     },
     handleSearch() {
       // 模糊查询
-      if (this.searchName.trim() === '') {
-        this.filteredClients = this.clients; // 如果搜索框为空，则显示所有客户
-      } else {
-        this.filteredClients = this.clients.filter(client =>
-          client.name.toLowerCase().includes(this.searchName.toLowerCase())
-        );
-      }
+      axios.get('http://localhost:9000/careModel/findRecordByName',{
+        params: {name: this.searchName}
+      }).then(res => {
+        this.filteredClients = res.data.data
+      })
     },
     async showNursingRecords(client) {
+        this.nursingRecords=[]
       try {
-        console.log('查询护理记录', client);
-        // const response = await axios.get(`/api/nursing-records/${client.id}`);
-        // this.nursingRecords = response.data;
-        this.nursingRecords = [
-          { "id": 1, "date": "2022-01-01", "description": "早餐后测量血压" },
-          { "id": 2, "date": "2022-01-02", "description": "午餐后测量血糖" }
-        ];
+        const response = await axios.get('http://localhost:9000/careModel/findRecordByServiceId',{
+          params:{serviceId: client.serviceId}
+        });
+        this.nursingRecords.push(response.data.data);
         this.dialogVisible = true;
       } catch (error) {
         console.error('获取护理记录失败', error);
@@ -102,9 +93,14 @@ export default {
           type: 'warning'
         }).then(async () => {
           // 用户点击确定
-          await axios.delete(`/api/nursing-records/${record.id}`);
+          await axios.delete('http://localhost:9000/careModel/deleteRecordByServiceId',{
+            params:{
+              serviceId: record.serviceId,
+              clientId: record.clientId
+            }
+          });
           // 刷新护理记录列表
-          this.showNursingRecords(record.client);
+          this.handleSearch();
         }).catch((error) => {
           // 用户点击取消
           this.$message({
