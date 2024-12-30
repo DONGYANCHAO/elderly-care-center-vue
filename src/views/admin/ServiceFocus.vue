@@ -11,17 +11,17 @@
 
     <el-table :data="clients" style="width: 100%" @row-click="fetchServiceProjects">
       <el-table-column label="客户姓名" prop="name"></el-table-column>
-      <el-table-column label="联系方式" prop="contact"></el-table-column>
+      <el-table-column label="联系方式" prop="phone"></el-table-column>
     </el-table>
 
     <el-divider></el-divider>
 
     <h3>已购买的护理服务项目</h3>
     <el-table :data="serviceProjects" style="width: 100%">
-      <el-table-column label="服务项目名" prop="serviceName"></el-table-column>
+      <el-table-column label="服务项目名" prop="name"></el-table-column>
       <el-table-column label="状态" prop="status"></el-table-column>
-      <el-table-column label="到期时间" prop="expiryDate"></el-table-column>
-      <el-table-column label="数量" prop="quantity"></el-table-column>
+      <el-table-column label="价格" prop="price"></el-table-column>
+      <el-table-column label="周期" prop="executionCycle"></el-table-column>
       <el-table-column label="操作">
         <template #default="scope">
           <el-button type="success" size="small" @click="renewService(scope.row)">续费</el-button>
@@ -30,7 +30,7 @@
       </el-table-column>
     </el-table>
 
-    <el-dialog title="购买护理项目" v-model:visible="dialogVisible">
+    <el-dialog title="购买护理项目" v-model="dialogVisible">
       <el-form :model="purchaseParams" ref="purchaseForm">
         <el-form-item label="护理项目名">
           <el-input v-model="purchaseParams.serviceName" placeholder="模糊查询" clearable @keyup.enter="fetchAvailableServices"></el-input>
@@ -56,35 +56,42 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { onMounted, ref } from 'vue';
 import axios from 'axios';
 
 const searchParams = ref({ name: '' });
 const clients = ref([]);
 const serviceProjects = ref([]);
 const dialogVisible = ref(false);
-const purchaseParams = ref({ serviceName: '', quantity: 1, expiryDate: new Date() });
+const purchaseParams = ref([]);
+const selectedClient = ref(null);
 
 const fetchClients = async () => {
-  const response = await axios.get('/api/clients', { params: searchParams.value });
-  clients.value = response.data;
+  const response = await axios.get('http://localhost:9000/admin/find', { params: searchParams.value });
+  clients.value = response.data.data;
 };
 
 const fetchServiceProjects = async (client) => {
-  const response = await axios.get(`/api/clients/${client.id}/services`);
-  serviceProjects.value = response.data;
+  const response = await axios.get('http://localhost:9000/careModel/findServiceProjectByClientId',{params:{clientId:client.id}});
+  serviceProjects.value = response.data.data;
+  selectedClient.value = client;
 };
 
 const renewService = async (service) => {
-  const newQuantity = prompt('请输入续费数量', '1');
-  const newExpiryDate = prompt('请输入新的到期时间', new Date().toISOString().split('T')[0]);
-  await axios.post(`/api/services/${service.id}/renew`, { quantity: newQuantity, expiryDate: newExpiryDate });
-  fetchServiceProjects(service.client);
+  // const newQuantity = prompt('请输入续费数量', '1');
+  // const newExpiryDate = prompt('请输入新的到期时间', new Date().toISOString().split('T')[0]);
+  // await axios.post(`/api/services/${service.id}/renew`, { quantity: newQuantity, expiryDate: newExpiryDate });
+  // fetchServiceProjects(service.client);
 };
 
 const removeService = async (service) => {
-  await axios.delete(`/api/services/${service.id}`);
-  fetchServiceProjects(service.client);
+  await axios.delete('http://localhost:9000/careModel/deleteServiceProject',{
+    params: {
+      serviceId : service.id,
+      clientId : selectedClient.value.id
+    }
+  });
+  fetchServiceProjects(selectedClient.value);
 };
 
 const fetchAvailableServices = async () => {
