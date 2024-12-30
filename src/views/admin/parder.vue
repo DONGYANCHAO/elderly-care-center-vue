@@ -107,7 +107,7 @@
             />
             <el-dropdown>
               <span class="user-info">
-                <el-avatar size="small" src="@/assets/user.png"></el-avatar>
+                <el-avatar size="small" :src="require('@/assets/user.png')"></el-avatar>
                 <span>用户名</span>
               </span>
               <template #dropdown>
