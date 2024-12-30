@@ -1,212 +1,467 @@
 <template>
-  <div class="layout">
-    <el-container>
-      <el-container direction="vertical">
-        <el-header>
-          <el-form :model="queryParams" ref="queryForm" :inline="true" v-show="showSearch">
-            <el-form-item label="楼层" prop="floor">
-              <el-select style="width: 200px;" v-model="queryParams.floor" placeholder="请选择楼层" clearable>
-                <el-option
-                  v-for="floor in floorOptions"
-                  :key="floor.value"
-                  :label="floor.label"
-                  :value="floor.value"
-                />
-              </el-select>
-            </el-form-item>
-            <el-form-item label="房间号" prop="roomNumber">
-              <el-input
-                v-model="queryParams.roomNumber"
-                placeholder="请输入房间号"
-                clearable
-                style="width: 150px"
-              />
-            </el-form-item>
-            <el-form-item label="姓名" prop="name">
-              <el-input
-                v-model="queryParams.name"
-                placeholder="请输入姓名"
-                clearable
-                style="width: 150px"
-              />
-            </el-form-item>
-            <el-form-item>
-              <el-button type="primary" @click="handleQuery">搜索</el-button>
-              <el-button @click="resetQuery">重置</el-button>
-            </el-form-item>
-          </el-form>
-        </el-header>
-        <el-main>
-          <el-row style="margin-bottom: 20px;">
-            <el-col v-for="room in filteredRooms" :key="room.id" :span="10" style="margin-left: 20px;">
-              <el-card class="room-card" style="margin-left: 20px; padding: 20px;">
-                <h3>房间号：{{ room.roomNumber }}</h3>
-                <div class="bed-info" style="display: flex; flex-wrap: wrap;">
-                  <div v-for="bed in room.beds" :key="bed.id" style="width: 50%; padding: 10px;">
-                    <p>床号：{{ bed.bedNumber }}</p>
-                    <p>姓名：{{ bed.name || '无' }}</p>
-                    <p>是否入住：<span class="status">{{ bed.status ? '有人' : '空闲' }}</span></p>
-                    <el-button 
-                      v-if="bed.status" 
-                      type="danger" 
-                      @click="checkout(bed)">退住</el-button>
-                    <el-button 
-                      v-else 
-                      type="success" 
-                      @click="() => openUserSelectDialog(bed)">住入</el-button>
-                  </div>
-                </div>
-              </el-card>
-            </el-col>
-          </el-row>
-          <el-pagination
-            layout="prev, pager, next"
-            :total="totalPages * 10"
-            :page-size="10"
-            @current-change="handlePageChange">
-          </el-pagination>
-        </el-main>
-      </el-container>
-    </el-container>
+  <div class="CheckOutContainer">
+    <!--    高级搜索    -->
+    <el-card class="infoListSearch">
+      <!--      TODO      -->
+      <el-row :gutter="2" style="height: auto;">
+        <el-col :lg="1" class="base_search_height" style="margin-top:10px;">
+          姓名:
+        </el-col>
+        <el-col :lg="4" class="base_search_height" style="margin-top:10px;">
+          <!-- 姓名 -->
+          <el-input v-model="bedInfo.customer" class="infoSearch" placeholder="请输入客户姓名" size="default"
+            style="width: auto" @change="handleQuery(false)" />
+        </el-col>
+        <el-col class="base_search_height" :lg="1" style="margin-top:10px;">
+          日期:
+        </el-col>
+        <el-col class="base_search_height" :lg="8" style="margin-top:10px;">
+          <!--          租床日期          -->
+          <el-date-picker v-model="date" type="daterange" unlink-panels range-separator="至" start-placeholder="开始日期"
+            end-placeholder="结束日期" :shortcuts="shortcuts" style="width: auto" size="default" @clear="async () => {
+              console.log(123)
+              date = []
+              bedInfo.startDate = ''
+              bedInfo.endDate = ''
+              await handleQuery()
+            }" @visible-change="handleQuery" />
+        </el-col>
+        <el-col class="base_search_height" :lg="1" style="margin:10px;">
+          性别:
+        </el-col>
+        <el-col class="base_search_height" :lg="4" style="margin: 10px;">
+          <el-select clearable v-model="bedInfo.sex" placeholder="请选择..." style="width: 140px;" size="default"
+            @change="getBedDetails">
+            <el-option v-for="item in SexKV" :key="item.value" :label="item.label" :value="item.value" />
+          </el-select>
+        </el-col>
+      </el-row>
+      <!-- <el-button style="margin-right: 20px" type="info" :icon="Search" circle /> -->
+    </el-card>
 
-    <!-- 用户选择对话框 -->
-    <el-dialog title="选择用户" v-model="userSelectDialogVisible">
-      <el-select v-model="selectedUserId" placeholder="请选择用户">
-        <el-option
-          v-for="user in users"
-          :key="user.id"
-          :label="user.name"
-          :value="user.id"
-        />
-      </el-select>
-      <template #footer >
-        <el-button @click="userSelectDialogVisible = false">取 消</el-button>
-        <el-button type="primary" @click="confirmCheckin(bed)">确 定</el-button>
-      </template>
-    </el-dialog>
+    <el-card class="showInfoList">
+      <el-segmented style="margin-bottom: 10px" @change="getBedDetails" v-model="bedInfo.usingOrHistory"
+        :options="BedUsingOrHistory" size="default" />
+      <!-- 展示列表 删除功能 -->
+      <el-table ref="multipleTableRef" :border="true" :data="bedList" fit style="width: 100%"
+        @selection-change="handleSelectionChange">
+        <!--    TODO 列表属性 需更改    -->
+        <el-table-column v-if="bedInfo.usingOrHistory !== 'USING'" type="selection" width="55" align="center" />
+        <el-table-column fixed label="id" width="55" prop="id" align="center" />
+        <el-table-column label="客户姓名" prop="customer" align="center" />
+        <el-table-column label="性别" prop="sex" align="center">
+          <template #default="scope">
+            {{ scope.row.sex === 1 ? '🚹-男' : '🚺-女' }}
+          </template>
+        </el-table-column>
+        <el-table-column label="床位详情" prop="bedDetails" align="center" />
+        <el-table-column label="床位使用起始日期" prop="startDate" align="center">
+          <template #default="scope">
+            {{ new Date(scope.row.startDate).toLocaleDateString().replaceAll('/', '-') }}
+          </template>
+        </el-table-column>
+        <el-table-column label="床位使用结束日期" prop="endDate" align="center">
+          <template #default="scope">
+            {{ new Date(scope.row.endDate).toLocaleDateString().replaceAll('/', '-') }}
+          </template>
+        </el-table-column>
+        <el-table-column fixed="right" label="操作" :min-width="bedInfo.usingOrHistory == 'USING' ? '110' : '50'"
+          align="center">
+          <template #header>
+            操作
+          </template>
+          <template #default="scope">
+            <!--         #default="scope"   scope.row scope.$index-->
+            <el-button v-if="bedInfo.usingOrHistory == 'USING'" type="primary" @click="changeBed(scope)">
+              <el-icon>
+                <Switch />
+              </el-icon>
+              <span class="hidden-sm-and-down">&nbsp;床位调换</span>
+            </el-button>
+            <el-button v-if="bedInfo.usingOrHistory == 'USING'" type="info" @click="() => {
+              dialogStatus = 2
+              isVisibility = true
+              newList = {
+                ...newList,
+                id: scope.row.id,
+                customerSex: scope.row.sex,
+                customerName: scope.row.customer,
+                newFloorNo: '606',
+                startDate: scope.row.startDate,
+                endDate: scope.row.endDate
+              }
+            }">
+              <el-icon>
+                <Edit />
+              </el-icon>
+              <span class="hidden-sm-and-down">&nbsp;修改</span>
+            </el-button>
+            <el-popconfirm v-if="bedInfo.usingOrHistory !== 'USING'" width="220" :icon="InfoFilled" icon-color="red"
+              title="确定删除吗?" @confirm="deleteOne(scope.row)">
+              <template #reference>
+                <el-button type="danger">
+                  <el-icon>
+                    <DocumentDelete />
+                  </el-icon>
+                  <span class="hidden-sm-and-down">&nbsp;删除</span>
+                </el-button>
+              </template>
+            </el-popconfirm>
+          </template>
+        </el-table-column>
+      </el-table>
+      <!-- 批量删除 清楚所选 -->
+      <div v-if="bedInfo.usingOrHistory !== 'USING'" style="margin-top: 20px">
+        <el-button type="warning" @click="clearSelection()">全部清除</el-button>
+        <el-popconfirm width="220" :icon="InfoFilled" icon-color="red" title="确定删除吗?" @confirm="deleteSelection">
+          <template #reference>
+            <el-button type="danger">
+              <el-icon>
+                <DocumentDelete />
+              </el-icon>
+              批量删除
+            </el-button>
+          </template>
+        </el-popconfirm>
+
+      </div>
+
+      <!-- 分页 -->
+      <div class="demo-pagination-block">
+        <el-pagination v-model:current-page="bedInfo.current" v-model:page-size="bedInfo.pageSize"
+          :background="background" :page-sizes="[3, 10, 30, 40]" :small="small" :total="total"
+          layout="prev, pager, next, jumper,->, sizes, total" @size-change="handleSizeChange"
+          @current-change="handleCurrentChange" />
+      </div>
+      <!--     床位互换    -->
+      <UpdateForm :modelValue="{
+        isVisibility,
+        propKey: propKey + 1,
+      }" :value="{
+        ...newList,
+        startDate: new Date(newList.startDate).toLocaleDateString().replaceAll('/', '-'),
+        endDate: new Date(newList.endDate).toLocaleDateString().replaceAll('/', '-'),
+      }" :editCascaderVisible="editCascaderVisible" :dialogStatus="dialogStatus" @update:modelValue="args => {
+        isVisibility = args.isVisibility
+        handleCurrentChange(bedInfo.current)
+      }" @update:value="args => {
+        newList = {
+          ...args
+        }
+      }" @update:submit="async (args) => {
+          newList = {
+            ...newList,
+            newRoomNo: args[0],
+            newBedNo: args[1],
+          }
+          let res = null;
+          console.log('newList-->', newList);
+          if (dialogStatus === 1) {
+            res = await reqChangeBed(newList);
+          } else if (dialogStatus === 2) {
+            res = await reqUpdateBedDetails(newList);
+          }
+
+          const flag = dialogStatus === 1 ? '更换' : '修改';
+          if (res && res.data.code === 200) {
+            ElMessage({
+              type: 'success',
+              message: flag + '成功'
+            });
+            newList.newRoomNo = '';
+            newList.newBedNo = '';
+          } else {
+            ElMessage({
+              type: 'error',
+              message: flag + '失败'
+            });
+          }
+        }" />
+    </el-card>
   </div>
 </template>
-<script>
-export default {
-  data() {
-    return {
-      floorQuery: '',
-      nameQuery: '',
-      queryParams: {
-        floor: '',
-        roomNumber: '',
-        name: ''
-      },
-      rooms: [
-        {
-          id: 1,
-          roomNumber: '101',
-          beds: [
-            { id: 1, bedNumber: '1', name: '张三', status: true },
-            { id: 2, bedNumber: '2', name: '李四', status: false }
-          ]
-        },
-        {
-          id: 2,
-          roomNumber: '102',
-          beds: [
-            { id: 3, bedNumber: '1', name: '', status: false },
-            { id: 4, bedNumber: '2', name: '王五', status: true }
-          ]
-        }
-      ],
-      totalPages: 1,
-      filteredRooms: [],
-      showSearch: true,
-      floorOptions: [
-        { value: '1', label: '一楼' },
-        { value: '2', label: '二楼' },
-        { value: '3', label: '三楼' }
-      ],
-      users: [
-        { id: 1, name: '张三' },
-        { id: 2, name: '李四' },
-        { id: 3, name: '王五' }
-      ],
-      userSelectDialogVisible: false,
-      selectedUserId: null,
-      currentBed: null
-    };
+
+<script setup>
+import { onMounted, ref, reactive, watch } from 'vue'
+import { ElInput, ElMessage } from 'element-plus'
+import { reqAllRooms, reqBedDetails, reqChangeBed, reqDeleteBedDetails, reqUpdateBedDetails } from '@/api/room'
+
+// 不同布局隐藏数据
+import 'element-plus/theme-chalk/display.css'
+import UpdateForm from '@/views/component/UpdateForm.vue'
+
+defineOptions({
+  // 组件名
+  name: 'BedManage'
+})
+
+const editCascaderVisible = ref(true)
+const changeVisible = () => {
+  editCascaderVisible.value = false
+  // 这里搞个定时器重新载入一下组件就可以触发组件拉取数据
+  setTimeout(() => {
+    editCascaderVisible.value = true
+  }, 1)
+}
+const bedList = ref([])
+
+const bedInfo = reactive({
+  // 当前页数
+  current: 1,
+  // 每页显示多少条
+  pageSize: 10,
+  // 性别
+  sex: '',
+  // 开始日期
+  startDate: '',
+  endDate: '',
+  // 用户姓名
+  customer: '',
+  // 使用中 还是 历史记录 USING OR HISTORY
+  usingOrHistory: 'USING'
+})
+
+const date = ref([])
+const total = ref(0)
+// 是否小尺寸
+const small = ref(false)
+// 是否为背景色
+const background = ref(true)
+
+const multipleTableRef = ref()
+// 选中的元素
+const multipleSelection = ref([])
+
+// 选择日期时 固定的时间段
+const shortcuts = [
+  {
+    text: '一天',
+    value: () => {
+      const end = new Date()
+      const start = new Date()
+      end.setTime(start.getTime() + 3600 * 1000 * 24)
+      return [start, end]
+    }
   },
-  mounted() {
-    this.handleQuery(); // 页面加载时自动展示数据
+  {
+    text: '三天',
+    value: () => {
+      const end = new Date()
+      const start = new Date()
+      end.setTime(start.getTime() + 3600 * 1000 * 24 * 3)
+      return [start, end]
+    }
   },
-  methods: {
-    handleQuery() {
-      this.filteredRooms = this.rooms.filter(room => {
-        return (!this.queryParams.floor || room.floor === this.queryParams.floor) &&
-               (!this.queryParams.roomNumber || room.roomNumber.includes(this.queryParams.roomNumber)) &&
-               (!this.queryParams.name || room.beds.some(bed => bed.name.includes(this.queryParams.name)));
-      });
-    },
-    checkout(bed) {
-      // 退住逻辑
-      bed.status = false; // 设置床位状态为空闲
-      bed.name = ''; // 清空床位内信息
-    },
-    openUserSelectDialog(bed) {
-      this.currentBed = bed;
-      this.userSelectDialogVisible = true;
-    },
-    confirmCheckin() {
-      const user = this.users.find(user => user.id === this.selectedUserId);
-      if (user && this.currentBed) {
-        this.currentBed.name = user.name;
-        this.currentBed.status = true;
-        this.userSelectDialogVisible = false;
-        this.selectedUserId = null; // 重置选择的用户
-      }
-    },
-    handlePageChange(page) {
-      // 分页逻辑
+  {
+    text: '一周',
+    value: () => {
+      const end = new Date()
+      const start = new Date()
+      end.setTime(start.getTime() + 3600 * 1000 * 24 * 7)
+      return [start, end]
+    }
+  },
+  {
+    text: '一个月',
+    value: () => {
+      const end = new Date()
+      const start = new Date()
+      end.setTime(start.getTime() + 3600 * 1000 * 24 * 30)
+      return [start, end]
+    }
+  },
+  {
+    text: '三个月',
+    value: () => {
+      const end = new Date()
+      const start = new Date()
+      end.setTime(start.getTime() + 3600 * 1000 * 24 * 90)
+      return [start, end]
     }
   }
-};
+]
+
+// TODO 添加页面的属性
+let newList = ref({
+  id: 0,
+  customerName: '',
+  customerSex: 1,
+  newFloorNo: '606',
+  newRoomNo: '',
+  newBedNo: '',
+  startDate: '',
+  endDate: ''
+})
+
+/**
+ * 床位调换
+ * @param scope
+ */
+const changeBed = async (scope) => {
+  dialogStatus.value = 1
+  isVisibility.value = true
+  changeVisible()
+  newList.value = {
+    ...newList.value,
+    id: scope.row.id,
+    customerName: scope.row.customer,
+    newFloorNo: '606',
+    startDate: scope.row.startDate,
+    endDate: scope.row.endDate
+  }
+}
+
+// date 侦听器
+watch(date, (newDate) => {
+  bedInfo.startDate = newDate?.[0] ? new Date(newDate[0]).toLocaleString() : ''
+  bedInfo.endDate = newDate?.[1] ? new Date(newDate[1]).toLocaleString() : ''
+})
+
+//组件加载完成
+onMounted(async () => {
+  // TODO query API
+  await getBedDetails()
+})
+
+/**
+ * 获取床位详情
+ */
+async function getBedDetails() {
+  let res = await reqBedDetails(bedInfo)
+  if (res.data.code === 200) {
+    bedList.value = res.data.records
+    total.value = Number(res.data.total)
+  }
+}
+
+/**
+ * 搜索页面查询
+ */
+const handleQuery = async (visibility = false) => {
+  // TODO query API
+  if (!visibility) await getBedDetails()
+  console.log(date.value)
+}
+
+/**
+ * 分页的尺寸大小改变的函数
+ * @param val
+ */
+const handleSizeChange = async (val) => {
+  console.log(`current pageSize: ${val}`)
+  bedInfo.current = 1
+  bedInfo.pageSize = val
+  // TODO query API
+  await getBedDetails()
+}
+
+/**
+ * 当前页数改变
+ * @param val
+ */
+const handleCurrentChange = async (val) => {
+  console.log(`current page: ${val}`)
+  bedInfo.current = val
+  // TODO query API
+  await getBedDetails()
+}
+
+const handleSelectionChange = (val) => {
+  multipleSelection.value = val
+}
+
+/**
+ * 清除全选
+ */
+const clearSelection = () => {
+  multipleTableRef.value.clearSelection()
+}
+
+/**
+ * 删除床位
+ * @param row
+ */
+const deleteOne = async (row) => {
+  // TODO DeleteOne API
+  let res = await reqDeleteBedDetails([Number(row.id)])
+  console.log(res)
+  if (res.data.code == 200) {
+    ElMessage({
+      message: '删除成功',
+      type: 'success'
+    })
+    console.log(res.data)
+    handleCurrentChange(1)
+  } else {
+    ElMessage({
+      message: res.data.msg,
+      type: 'error'
+    })
+  }
+}
+
+/**
+ * 删除选择的全部床位
+ */
+const deleteSelection = async () => {
+  console.log(multipleSelection.value)
+  let ids = multipleSelection.value.map(item => Number(item.id))
+  let res = await reqDeleteBedDetails(ids)
+  console.log(res)
+  if (res.data.code == 200) {
+    ElMessage({
+      message: '删除成功',
+      type: 'success'
+    })
+    console.log(res.data)
+    handleCurrentChange(1)
+  } else {
+    ElMessage({
+      message: res.data.msg,
+      type: 'error'
+    })
+  }
+}
+
+// 增加或者更新图书的抽屉是否开启
+const isVisibility = ref(false)
+const propKey = ref(0)
+
+// 1：床位更换 2：修改 3：添加
+const dialogStatus = ref(1)
 </script>
 
-<style scoped>
-.search-bar {
-  display: flex;
-  gap: 10px;
+<style lang="css" scoped>
+.CheckOutContainer {
   width: 100%;
+  height: 100%;
 }
-.user-menu {
-  position: relative;
-  display: inline-block;
+
+.infoSearch {
+  width: 30%;
 }
-.bed-info {
-  margin-bottom: 8px;
+
+.addArticle {
+  margin-bottom: 18px;
 }
-.layout {
-  min-height: 100vh;
+
+.showInfoList,
+.infoListSearch {
+  margin: 16px 0 0 16px;
 }
-.header {
-  background-color: #fff;
-  padding: 0 24px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  box-shadow: 0 1px 4px rgba(0,21,41,.08);
+
+.demo-pagination-block {
+  margin-top: 20px;
 }
-.room-card {
-  margin-bottom: 20px; /* 增加间隔 */
+
+.button-new-tag {
+  margin: 0 6px 4px 6px;
 }
-.el-form-item {
-  margin-bottom: 8px;
-}
-.el-form-item:last-child {
-  margin-bottom: 0;
-}
-.bed-info p {
-  display: inline-block;
-  margin-right: 10px;
-}
-.el-pagination {
-  margin-top: 30px;
+
+.base_search_height {
+  height: 40px;
+  /* 使用具体的像素值 */
+  line-height: 40px;
+  /* 使用具体的像素值 */
 }
 </style>
