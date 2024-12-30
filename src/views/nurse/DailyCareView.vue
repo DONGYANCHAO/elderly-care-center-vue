@@ -18,7 +18,7 @@
         </template>
       </el-table-column>
     </el-table>
-
+ 
     <el-dialog title="选择护理项目" v-model="dialogVisible">
       <el-table :data="careItems" @row-click="selectCareItem" highlight-current-row>
         <el-table-column prop="name" label="护理项目名称" width="180" />
