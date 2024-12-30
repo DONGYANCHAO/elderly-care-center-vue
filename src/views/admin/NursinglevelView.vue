@@ -3,35 +3,51 @@
     <h1>护理级别管理</h1>
     <el-row :gutter="20">
       <el-col :span="1"></el-col>
-      <el-col :span="4">
-        <el-form>
+        <el-form :inline="true">
           <el-form-item label="护理级别状态:">
-            <el-select v-model="statusFilter" @change="fetchNursingLevels">
-              <el-option label="启用" value="enabled"></el-option>
-              <el-option label="停用" value="disabled"></el-option>
+            <el-select style="width: 150px;" placeholder="请选择级别状态" v-model="statusFilter" @change="fetchNursingLevels">
+              <el-option label="启用" value="1"  ></el-option>
+              <el-option label="停用" value="0"></el-option>
             </el-select>
           </el-form-item>
+          <el-form-item>
+          <el-button @click="resetStatus">重置</el-button>
+        </el-form-item>
         </el-form>
-      </el-col>
     </el-row>
     <el-row :gutter="20">
       <el-col :span="24">
-        <el-table :data="nursingLevels" style="width: 100%">
+        <el-table :data="filternursingLevels" style="width: 100%">
           <el-table-column prop="name" label="护理级别名称"></el-table-column>
           <el-table-column prop="status" label="状态">
             <template #default="scope">
-              {{ scope.row.status === 'enabled' ? '启用' : '停用' }}
+              {{ scope.row.status === 1 ? "启用" : "停用" }}
             </template>
           </el-table-column>
           <el-table-column label="操作">
             <template #default="scope">
-              <el-button type="danger" size="small" @click="toggleStatus(scope.row)">修改状态</el-button>
-              <el-button type="warning" size="small" @click="configureProjects(scope.row)">配置项目</el-button>
+              <el-button
+                type="danger"
+                size="small"
+                @click="toggleStatus(scope.row)"
+                >修改状态</el-button
+              >
+              <el-button
+                type="warning"
+                size="small"
+                @click="configureProjects(scope.row)"
+                >配置项目</el-button
+              >
             </template>
           </el-table-column>
           <el-table-column>
             <template #header>
-              <el-button type="success" size="small" @click="showAddModal = true">添加护理级别</el-button>
+              <el-button
+                type="success"
+                size="small"
+                @click="showAddModal = true"
+                >添加护理级别</el-button
+              >
             </template>
           </el-table-column>
         </el-table>
@@ -46,22 +62,28 @@
         </el-form-item>
         <el-form-item label="状态">
           <el-select v-model="newLevel.status">
-            <el-option label="启用" value="enabled"></el-option>
-            <el-option label="停用" value="disabled"></el-option>
+            <el-option label="启用" value="1"></el-option>
+            <el-option label="停用" value="0"></el-option>
           </el-select>
         </el-form-item>
       </el-form>
       <template #footer>
         <span class="dialog-footer">
           <el-button @click="showAddModal = false">取消</el-button>
-          <el-button type="primary" @click="addNursingLevel">确认添加</el-button>
+          <el-button type="primary" @click="addNursingLevel"
+            >确认添加</el-button
+          >
         </span>
       </template>
     </el-dialog>
 
     <!-- 配置项目模态框 -->
     <el-dialog title="配置项目" v-model="showConfigureModal" width="50%">
-      <el-table :data="projects" @selection-change="handleSelectionChange" style="width: 100%">
+      <el-table
+        :data="projects"
+        @selection-change="handleSelectionChange"
+        style="width: 100%"
+      >
         <el-table-column type="selection" width="55"></el-table-column>
         <el-table-column prop="name" label="项目名称"></el-table-column>
         <el-table-column prop="description" label="描述"></el-table-column>
@@ -69,224 +91,302 @@
       <template #footer>
         <span class="dialog-footer">
           <el-button @click="showConfigureModal = false">取消</el-button>
-          <el-button type="primary" @click="saveConfiguredProjects">确认配置</el-button>
+          <el-button type="primary" @click="saveConfiguredProjects"
+            >确认配置</el-button
+          >
         </span>
       </template>
     </el-dialog>
 
-
-    
     <h1>护理项目表格</h1>
     <el-row :gutter="20">
       <el-col :span="1"></el-col>
-      <el-col :span="4">
-        <el-form>
-          <el-form-item label="&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;护理级别:">
-            <el-select v-model="selectedNursingLevel" @change="filterFetchNursingProjects">
-              <el-option
-                v-for="level in nursingLevelsProject"
-                :key="level.value"
-                :label="level.label"
-                :value="level.value"></el-option>
-            </el-select>
-          </el-form-item>
-        </el-form>
-      </el-col>
+      <el-form :inline="true">
+        <el-form-item label="护理级别:">
+          <el-select
+            style="width: 150px;"
+            v-model="selectedNursingLevel"
+            @change="filterFetchNursingProjects"
+            placeholder="请选择护理级别"
+          >
+            <el-option
+              v-for="level in filternursingLevels"
+              :key="level.value"
+              :label="level.name"
+              :value="level.id"
+            ></el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item>
+          <el-button @click="resetQuery">重置</el-button>
+        </el-form-item>
+      </el-form>
     </el-row>
     <el-row :gutter="20">
       <el-col :span="24">
         <el-table :data="filteredNursingProjects" style="width: 100%">
-          <el-table-column prop="name" label="护理项目名称"></el-table-column>
+          <el-table-column prop="careServiceName" label="护理项目名称"></el-table-column>
           <el-table-column prop="price" label="价格"></el-table-column>
-          <el-table-column prop="status" label="状态"></el-table-column>
-          <el-table-column prop="executionCycle" label="执行周期"></el-table-column>
-          <el-table-column prop="executionTimes" label="执行次数"></el-table-column>
+          <el-table-column prop="careServiceStatus" label="状态"></el-table-column>
+          <el-table-column
+            prop="executionCycle"
+            label="执行周期"
+          ></el-table-column>
+          <el-table-column
+            prop="executionTimes"
+            label="执行次数"
+          ></el-table-column>
           <el-table-column prop="description" label="描述"></el-table-column>
-          <el-table-column prop="nursinglevel" label="护理级别"></el-table-column>
+          <el-table-column
+            prop="careLevelName"
+            label="护理级别"
+          ></el-table-column>
           <el-table-column label="操作">
             <template #default="scope">
-              <el-button type="primary" size="small" @click="removeNursinglevel(scope.row)">移除护理级别</el-button>
+              <el-button
+                type="primary"
+                size="small"
+                @click="removeNursinglevel(scope.row)"
+                >移除护理级别</el-button
+              >
             </template>
           </el-table-column>
         </el-table>
       </el-col>
     </el-row>
   </div>
-
-
-
 </template>
 
 <script>
 import axios from 'axios';
-
 export default {
   data() {
     return {
       nursingLevels: [
-        { id: 1, name: '一级护理', status: 'enabled' },
-        { id: 2, name: '二级护理', status: 'disabled' },
-        { id: 3, name: '三级护理', status: 'enabled' },
-      ],// 护理级别列表
-      statusFilter: 'enabled',// 护理级别状态
-      showAddModal: false,// 添加护理级别模态框
+        { id: 1, name: "一级护理", status: "1" },
+        { id: 2, name: "二级护理", status: "0" },
+        { id: 3, name: "三级护理", status: "1" },
+      ], // 护理级别列表
+      filternursingLevels:[], // 过滤后的护理级别列表
+      statusFilter: null, // 护理级别状态
+      showAddModal: false, // 添加护理级别模态框
       newLevel: {
-        name: '',
-        status: 'enabled'
-      },// 添加护理级别
-      showConfigureModal: false,// 配置项目模态框
-      currentLevel: null,// 当前选中的护理级别
+        name: "",
+        status: "1",
+      }, // 添加护理级别
+      showConfigureModal: false, // 配置项目模态框
+      currentLevel: null, // 当前选中的护理级别
       projects: [
         {
-          name: '基础护理',
+          id: 1,
+          name: "基础护理",
           price: 100,
-          status: '可用',
-          executionCycle: '每日',
+          status: "可用",
+          executionCycle: "每日",
           executionTimes: 1,
-          description: '提供基本的生活护理服务',
-          nursinglevel: '一级'
+          description: "提供基本的生活护理服务",
+          nursinglevel: 1, // 修改为对应的护理级别ID
         },
         {
-          name: '专业护理',
+          id: 2,
+          name: "专业护理",
           price: 200,
-          status: '可用',
-          executionCycle: '每周',
+          status: "可用",
+          executionCycle: "每周",
           executionTimes: 3,
-          description: '提供专业的医疗护理服务',
-          nursinglevel: '二级'
+          description: "提供专业的医疗护理服务",
+          nursinglevel: 2, // 修改为对应的护理级别ID
         },
         {
-          name: '高级护理',
+          id: 3,
+          name: "高级护理",
           price: 300,
-          status: '不可用',
-          executionCycle: '每月',
+          status: "停用",
+          executionCycle: "每月",
           executionTimes: 1,
-          description: '提供高级的个性化护理服务',
-          nursinglevel: '三级'
-        }
-      ],// 项目列表
-      selectedProjects: [],// 选中的项目
-      selectedNursingLevel: '',// 选中的护理级别
+          description: "提供高级的个性化护理服务",
+          nursinglevel: 3, // 修改为对应的护理级别ID
+        },
+      ], // 项目列表
+      selectedProjects: [], // 选中的项目
+      selectedNursingLevel: "", // 选中的护理级别
       nursingLevelsProject: [
-        { value: 1, label: '一级护理' },
-        { value: 2, label: '二级护理' },
-        { value: 3, label: '三级护理' },
-      ],// 护理级别下拉框数据,
-      filteredNursingProjects: [],// 过滤后的护理项目
+        { value: 1, label: "一级护理" },
+        { value: 2, label: "二级护理" },
+        { value: 3, label: "三级护理" },
+      ], // 护理级别下拉框数据,
+      filteredNursingProjects: [], // 过滤后的护理项目
     };
   },
   created() {
     this.fetchNursingLevels();
     this.fetchNursingLevelsAll();
     this.fetchProjects();
-    this.filteredNursingProjects = this.projects;
+    this.fetchGetAllProjects();
   },
   methods: {
-    async fetchNursingLevels() {
-      try {
-        const response = await axios.get(`/api/nursing-levels?status=${this.statusFilter}`);
-        this.nursingLevels = response.data;
-      } catch (error) {
-        console.error('获取护理级别列表失败', error);
+    fetchNursingLevels() {
+      // 获取护理级别列表
+      axios.get('http://localhost:9000/careModel/findCareLevel')
+        .then(res => {
+          this.filternursingLevels = res.data.data
+          })
+      if (this.statusFilter) {
+        this.filternursingLevels = this.nursingLevels.filter(
+          (level) => level.status === this.statusFilter
+        );
+      } else {
+        // 如果 statusFilter 为空，则显示所有护理级别
+        this.filternursingLevels = [
+          { id: 1, name: "一级护理", status: "1" },
+          { id: 2, name: "二级护理", status: "0" },
+          { id: 3, name: "三级护理", status: "1" },
+        ];
       }
     },
-    async toggleStatus(level) {
-      try {
-        const newStatus = level.status === 'enabled' ? 'disabled' : 'enabled';
-        await axios.put(`/api/nursing-levels/${level.id}`, { status: newStatus });
-        //这里写的是修改本地数据
-        //当然页可以调用fetchNursingLevels()重新获取数据
-        level.status = newStatus;
-      } catch (error) {
-        console.error('修改护理级别状态失败', error);
-      }
+    resetStatus() {
+      this.statusFilter = ""; // 重置状态过滤器
+      this.fetchNursingLevels(); // 更新护理级别列表
+      this.filternursingLevels = this.nursingLevels; 
     },
-    async addNursingLevel() {
-      try {
-        await axios.post('/api/nursing-levels', this.newLevel);
-        this.fetchNursingLevels();
-        this.showAddModal = false;
-        this.newLevel = { name: '', status: 'enabled' };
-      } catch (error) {
-        console.error('添加护理级别失败', error);
-      }
+
+    resetQuery() {
+      this.statusFilter = ""; // 重置状态过滤器
+      this.selectedNursingLevel = ""; // 重置选中的护理级别
+      this.fetchNursingLevels(); // 更新护理级别列表
+      this.fetchGetAllProjects() // 重置护理项目列表
+    },
+    toggleStatus(level) {
+      // 修改护理级别状态
+      level.status = level.status === 1 ? 0 : 1;
+      console.log(level)
+      axios.put('http://localhost:9000/careModel/updateCareLevel',{
+        name: level.name,
+        status: level.status
+      }).then(res =>{
+        console.log(res.data.data)
+      })
+    },
+    addNursingLevel() {
+      // 新增护理级别
+      axios.post('http://localhost:9000/careModel/addCareLevel',{
+        name:this.newLevel.name,
+        status:this.newLevel.status
+      }).then(res =>{
+        console.log(res.data.data)
+      })
+      const newId = this.nursingLevels.length + 1;
+      this.nursingLevels.push({
+        id: newId,
+        name: this.newLevel.name,
+        status: this.newLevel.status,
+      });
+      this.newLevel = { name: "", status: "1" };
+      this.showAddModal = false;
     },
     configureProjects(level) {
       this.currentLevel = level;
-      this.fetchProjects();
       this.showConfigureModal = true;
     },
-    async fetchProjects() {
-      //护理项目的API
-      try {
-        const response = await axios.get('/api/projects');
-        this.projects = response.data;
-      } catch (error) {
-        console.error('获取项目列表失败', error);
-      }
+    fetchProjects() {
+      // 获取未分配级别的项目列表
+      // this.projects = [
+      //   {
+      //     id: 1,
+      //     name: "基础护理",
+      //     price: 100,
+      //     status: "可用",
+      //     executionCycle: "每日",
+      //     executionTimes: 1,
+      //     description: "提供基本的生活护理服务",
+      //     nursinglevel: 1,
+      //   },
+      //   {
+      //     id: 2,
+      //     name: "专业护理",
+      //     price: 200,
+      //     status: "可用",
+      //     executionCycle: "每周",
+      //     executionTimes: 3,
+      //     description: "提供专业的医疗护理服务",
+      //     nursinglevel: 2,
+      //   },
+      //   {
+      //     id: 3,
+      //     name: "高级护理",
+      //     price: 300,
+      //     status: "停用",
+      //     executionCycle: "每月",
+      //     executionTimes: 1,
+      //     description: "提供高级的个性化护理服务",
+      //     nursinglevel: 3,
+      //   },
+      // ];
+      axios.get('http://localhost:9000/careModel/findAllNoCareLevel')
+        .then(res => {
+          this.filteredNursingProjects = res.data.data
+        })
     },
     handleSelectionChange(selection) {
       this.selectedProjects = selection;
     },
-    async saveConfiguredProjects() {
-      try {
-        const payload = {
-          nursingLevelId: this.currentLevel.id,
-          projectIds: this.selectedProjects.map(project => project.id)
-        };
-        await axios.post('/api/nursing-levels/configure-projects', payload);
-        this.showConfigureModal = false;
-        this.currentLevel = null;
-        this.selectedProjects = [];
-        // this.fetchNursingLevels(); // 可以重新获取护理级别列表,但是觉得没必要
-      } catch (error) {
-        console.error('配置项目失败', error);
-      }
+    saveConfiguredProjects() {
+      // 保存配置的护理项目
+      axios.put('http://localhost:9000/careModel/findCareServiceToCareLevel',{
+        careServiceIds: this.selectedProjects.map(project => project.id),
+        careLevelId: this.currentLevel.id
+      }).then(res =>{
+        console.log(res.data.data)
+      })
+      this.showConfigureModal = false;
+      this.currentLevel = null;
+      this.selectedProjects = [];
+      
     },
-    async fetchNursingLevelsAll() {
-      try {
-        const response = await fetch('/api/nursing-levels'); // 假设这是获取护理级别的API
-        const data = await response.json();
-        this.nursingLevelsProject = data;
-      } catch (error) {
-        console.error('获取护理级别失败:', error);
-      }
+    fetchNursingLevelsAll() {
+      // 模拟 API 请求
+      this.nursingLevelsProject = [
+        { value: 1, label: "一级护理" },
+        { value: 2, label: "二级护理" },
+        { value: 3, label: "三级护理" },
+      ];
     },
-    async removeNursinglevel(row) {
-      try {
-        const response = await fetch(`/api/nursing-projects/${row.id}`, {
-          method: 'DELETE',
-        });
-        if (response.ok) {
-          console.log('护理项目删除成功:', row);
-          // 从本地数据中移除该项目
-          // this.nursingProject = this.nursingProject.filter(project => project.id !== row.id);
-          
-          await this.filterFetchNursingProjects();
-        } else {
-          console.error('删除护理项目失败');
+    removeNursinglevel(row) {
+      // 移除护理级别
+      // this.projects = this.projects.filter((project) => pr
+      axios.delete('http://localhost:9000/careModel/deleteCareLevelServiceById',{
+        params: {
+          careLevelId: row.careLevelId,
+          serviceId: row.id
         }
-      } catch (error) {
-        console.error('删除护理项目时出错:', error);
-      }
+      })
+      this.fetchGetAllProjects()
     },
-    async filterFetchNursingProjects() {
-      await this.fetchProjects();
-      if (this.selectedNursingLevel === '') {
-        this.filteredNursingProjects = this.projects;
+    filterFetchNursingProjects() {
+      // 模拟 API 请求
+      if (this.selectedNursingLevel === "") {
       } else {
-        this.filteredNursingProjects = this.projects.filter(
-          project => project.level === this.selectedNursingLevel
-        );
+        // this.filteredNursingProjects = this.filteredNursingProjects.filter(
+        //   (project) => project.nursinglevel === parseInt(this.selectedNursingLevel)
+        // );
+        axios.get('http://localhost:9000/careModel/findCareLevelService',{
+          params:{
+            careLevelId: this.selectedNursingLevel
+          }
+        }).then(res =>{
+          this.filteredNursingProjects = res.data.data
+        })
       }
     },
-    
+    async fetchGetAllProjects(){
+      await axios.get('http://localhost:9000/careModel/findCareLevelService')
+        .then(res => {
+          this.filteredNursingProjects = res.data.data
+        })
+    },
   },
-
-  
 };
 </script>
 
 <style scoped>
-
 </style>
