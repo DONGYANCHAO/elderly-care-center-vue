@@ -218,14 +218,14 @@ const getList = () => {
   }, 500)
 }
 
-//.............................................................................................................
-// 不通过按钮(需更改)
+
+// 不通过按钮
 const cancel = () => {
   open.value = false
   passApply(0)
   getList()
 }
-// 通过按钮(需更改)
+// 通过按钮
 const pass = () => {
   open.value = false
   passApply(1)
@@ -287,8 +287,7 @@ const handleUpdate = () => {
   title.value = "修改外出登记";
 }
 
-//****************************************************************************************** */
-/** 提交按钮 （需更改）*/
+/** 提交按钮 */
 const formRef = ref(null)
 const passApply = (status) => {
   formRef.value.validate(valid => {
