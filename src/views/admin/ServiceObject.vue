@@ -71,6 +71,7 @@
 <script setup>
 import { ref } from 'vue';
 import axios from 'axios';
+import { ElMessage } from 'element-plus';
 
 const queryParams = ref({ name: '' });
 const customerQueryParams = ref({ name: '' });
@@ -81,8 +82,8 @@ const selectedButler = ref(null);
 
 const fetchButlerData = async () => {
   // 调用API获取管家数据
-  const response = await axios.get('/api/butlers', { params: queryParams.value });
-  butlers.value = response.data;
+  const response = await axios.get('http://localhost:9000/careModel/findHealthKeeper', { params: queryParams.value });
+  butlers.value = response.data.data;
 };
 
 const selectButler = (butler) => {
@@ -92,22 +93,39 @@ const selectButler = (butler) => {
 
 const fetchCurrentButlerCustomers = async () => {
   if (!selectedButler.value) return;
-  const response = await axios.get(`/api/butlers/${selectedButler.value.id}/customers`);
-  currentButlerCustomers.value = response.data;
+  const response = await axios.get('http://localhost:9000/careModel/findHealthAndClient',{ params: {healthkeeperId : selectedButler.value.id}});
+  console.log(response.data.data);
+  currentButlerCustomers.value = response.data.data;
 };
 
 const fetchCustomersWithoutButler = async () => {
-  const response = await axios.get('/api/customers/without-butler', { params: customerQueryParams.value });
-  customersWithoutButler.value = response.data;
+  const response = await axios.get('http://localhost:9000/admin/find', { params: customerQueryParams.value });
+  customersWithoutButler.value = response.data.data;
 };
 
 const addCustomerToButler = async (customer) => {
-  await axios.post(`/api/butlers/${selectedButler.value.id}/customers`, { customerId: customer.id });
+  await axios.get('http://localhost:9000/careModel/addClientAndHealthkeeper',{
+    params: {
+      healthkeeperId : selectedButler.value.id,
+      clientId : customer.id
+    }
+  })
+    .catch(error => {
+      ElMessage.error('未选择护工，无法添加')
+    });
   fetchCurrentButlerCustomers();
 };
 
 const removeCustomerFromButler = async (customer) => {
-  await axios.delete(`/api/butlers/${selectedButler.value.id}/customers/${customer.id}`);
+  await axios.delete('http://localhost:9000/careModel/deleteClientAndHealthkeeper',{
+    params: {
+      healthkeeperId : selectedButler.value.id,
+      clientId : customer.id
+    }
+  })
+    .then(response => {
+      ElMessage.success('移除成功')
+    })
   fetchCurrentButlerCustomers();
 };
 </script>
