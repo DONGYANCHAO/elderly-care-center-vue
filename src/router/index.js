@@ -69,7 +69,7 @@ const routes = [
       {
         path: '/badview',
         name: 'badview', 
-        component: () => import('@/views/admin/badview.vue'),
+        component: () => import('@/views/admin/bedcontroller.vue'),
       },
       {
         path: '/nursinglevelView',
@@ -89,7 +89,7 @@ const routes = [
       {
         path: '/badcontroller',
         name: 'badcontroller', 
-        component: () => import('@/views/admin/badcontroller.vue'),
+        component: () => import('@/views/admin/bedview.vue'),
       },
       {
         path: '/outingrecord',

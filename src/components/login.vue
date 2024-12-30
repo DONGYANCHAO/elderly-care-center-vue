@@ -130,10 +130,11 @@ export default {
         })
         .then((response) => {
           console.log(response.data);
-          if (response.data == 1) {
+          if (response.data.code == 200) {
+
             // 登录成功后跳转到首页
             this.$router.push("/parder");
-          } else if (response.data == 2) {
+          } else if (response.data == 200) {
             // 登录成功后跳转到首页
             this.$router.push("/nurseparder");
           }
