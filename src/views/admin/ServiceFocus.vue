@@ -30,11 +30,29 @@
       </el-table-column>
     </el-table>
 
-    <el-dialog title="购买护理项目" v-model:visible="dialogVisible">
+    <el-dialog title="购买护理项目" v-model="dialogVisible">
       <el-form :model="purchaseParams" ref="purchaseForm">
         <el-form-item label="护理项目名">
+  <el-select
+    v-model="purchaseParams.serviceName"
+    filterable
+    remote
+    reserve-keyword
+    placeholder="请输入关键词"
+    :remote-method="fetchAvailableServices"
+    :loading="loading"
+  >
+    <el-option
+      v-for="item in serviceOptions"
+      :key="item.value"
+      :label="item.label"
+      :value="item.value"
+    />
+  </el-select>
+</el-form-item>
+        <!-- <el-form-item label="护理项目名">
           <el-input v-model="purchaseParams.serviceName" placeholder="模糊查询" clearable @keyup.enter="fetchAvailableServices"></el-input>
-        </el-form-item>
+        </el-form-item> -->
         <el-form-item label="数量">
           <el-input-number v-model="purchaseParams.quantity" :min="1"></el-input-number>
         </el-form-item>
@@ -64,6 +82,9 @@ const clients = ref([]);
 const serviceProjects = ref([]);
 const dialogVisible = ref(false);
 const purchaseParams = ref({ serviceName: '', quantity: 1, expiryDate: new Date() });
+const serviceOptions = ref([]);
+const loading = ref(false);
+let selectedClient = ref(null);
 
 const fetchClients = async () => {
   const response = await axios.get('/api/clients', { params: searchParams.value });
@@ -71,6 +92,7 @@ const fetchClients = async () => {
 };
 
 const fetchServiceProjects = async (client) => {
+  selectedClient.value = client;
   const response = await axios.get(`/api/clients/${client.id}/services`);
   serviceProjects.value = response.data;
 };
@@ -87,9 +109,23 @@ const removeService = async (service) => {
   fetchServiceProjects(service.client);
 };
 
-const fetchAvailableServices = async () => {
-  const response = await axios.get('/api/services', { params: { name: purchaseParams.value.serviceName } });
-  // 处理可用服务的逻辑
+const fetchAvailableServices = async (query) => {
+  if (query !== '') {
+    loading.value = true;
+    try {
+      const response = await axios.get('/api/services', { params: { name: query } });
+      serviceOptions.value = response.data.map(service => ({
+        value: service.id,
+        label: service.name
+      }));
+    } catch (error) {
+      console.error('获取服务项目失败', error);
+    } finally {
+      loading.value = false;
+    }
+  } else {
+    serviceOptions.value = [];
+  }
 };
 
 const addService = async () => {
@@ -98,7 +134,6 @@ const addService = async () => {
   fetchServiceProjects(selectedClient.value);
 };
 </script>
-
 <style scoped>
 /* 添加样式 */
 </style>

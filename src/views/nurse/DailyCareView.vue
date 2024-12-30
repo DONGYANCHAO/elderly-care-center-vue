@@ -18,45 +18,27 @@
         </template>
       </el-table-column>
     </el-table>
- 
-    <el-dialog title="选择护理项目" v-model="dialogVisible">
+
+    <el-dialog title="选择护理项目" v-model="dialogVisible" width="960">
       <el-table :data="careItems" @row-click="selectCareItem" highlight-current-row>
         <el-table-column prop="name" label="护理项目名称" width="180" />
-        <el-table-column prop="number" label="数量" />
         <el-table-column prop="description" label="描述" />
-        <el-table-column label="操作">
+        <el-table-column prop="status" label="状态" />
+        <el-table-column label="护理时间">
+          <template #default>
+            {{ currentTime }}
+          </template>
+        </el-table-column>
+        <el-table-column label="护理数量">
           <template #default="scope">
-            <el-button type="primary" size="small" @click="showAddCareItemDialog(scope.row)">添加</el-button>
+            <el-input-number v-model="scope.row.quantity" :min="1" :max="10" label="护理数量"></el-input-number>
           </template>
         </el-table-column>
       </el-table>
       <template #footer>
         <span class="dialog-footer">
           <el-button @click="dialogVisible = false">取 消</el-button>
-          <el-button type="primary" @click="submitCareRecord">确 定</el-button>
-        </span>
-      </template>
-    </el-dialog>
-
-    <el-dialog title="添加护理项目" v-model="addCareItemDialogVisible">
-      <el-form :model="newCareItem" label-width="100px">
-        <el-form-item label="退住时间" prop="withdrawalTime">
-          <el-date-picker clearable
-            v-model="form.withdrawalTime"
-            type="date"
-            value-format="YYYY-MM-DD"
-            placeholder="请选择退住时间"
-            :disabled="!isEdit">
-          </el-date-picker>
-        </el-form-item>
-        <el-form-item label="护理数量">
-          <el-input v-model="newCareItem.quantity" placeholder="请输入护理数量" />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <span class="dialog-footer">
-          <el-button @click="addCareItemDialogVisible = false">取 消</el-button>
-          <el-button type="primary" @click="submitAddCareItem">确 定</el-button>
+          <el-button type="primary" @click="submitCareRecord">进行护理</el-button>
         </span>
       </template>
     </el-dialog>
@@ -82,11 +64,8 @@ export default {
       selectedCustomer: null,
       careItems: [],
       selectedCareItem: null,
-      addCareItemDialogVisible: false,
-      newCareItem: {
-        time: '',
-        quantity: '',
-      },
+      careQuantity: 1,
+      currentTime: new Date().toLocaleString(),
     };
   },
   computed: {
@@ -100,6 +79,9 @@ export default {
   methods: {
     async fetchCustomers() {
       try {
+        // const response = await axios.get('/api/customers');// 从服务器获取客户信息
+        // this.customers = response.data;// 将获取到的客户信息保存到 customers 中
+        // this.filteredCustomers = response.data;// 将获取到的客户信息保存到 filteredCustomers 中
         this.filteredCustomers = this.customers;
       } catch (error) {
         console.error('获取客户信息失败', error);
@@ -111,12 +93,16 @@ export default {
       );
     },
     async handleDailyCare(customer) {
-      this.selectedCustomer = customer;
+      this.selectedCustomer = customer; // 保存当前选中的客户
       try {
+        // const response = await axios.get(`/api/care-items/${customer.id}`);// 从服务器获取护理项目
+        // this.careItems = response.data;// 将获取到的护理项目保存到 careItems 中
         this.careItems = [
-          { id: 1, name: '基础护理', description: '包括基本的生活照料' },
-          { id: 2, name: '康复训练', description: '帮助恢复身体功能' },
-          { id: 3, name: '心理辅导', description: '提供心理支持和咨询' },
+          { id: 1, name: '基础护理', description: '包括基本的生活照料', status: '未进行', quantity: 1 },
+          { id: 2, name: '康复训练', description: '帮助恢复身体功能', status: '未进行', quantity: 1 },
+          { id: 3, name: '心理辅导', description: '提供心理支持和咨询', status: '未进行', quantity: 1 },
+          { id: 4, name: '饮食指导', description: '提供饮食建议和指导', status: '未进行', quantity: 1 },
+          { id: 5, name: '康复训练', description: '帮助恢复身体功能', status: '未进行', quantity: 1 },
         ];
         this.dialogVisible = true;
       } catch (error) {
@@ -125,8 +111,9 @@ export default {
       }
     },
     selectCareItem(row) {
-      this.selectedCareItem = row;
+      this.selectedCareItem = { ...row, selectedTime: this.currentTime };
       console.log('当前选中的护理项目:', row);
+      console.log('当前选中的护理项目:', this.selectedCareItem);
     },
     async submitCareRecord() {
       if (!this.selectedCareItem) {
@@ -137,7 +124,8 @@ export default {
         await axios.post('/api/care-records', {
           customerId: this.selectedCustomer.id,
           careItemId: this.selectedCareItem.id,
-          timestamp: new Date().toISOString(),
+          timestamp: this.selectedCareItem.selectedTime, // 使用当前时间作为护理记录的时间戳
+          quantity: this.selectedCareItem.quantity, // 添加护理数量
         });
         this.$message.success('护理记录提交成功');
         this.dialogVisible = false;
@@ -146,40 +134,23 @@ export default {
         this.$message.error('护理记录提交失败');
       }
     },
-    showAddCareItemDialog(row) {
-      this.selectedCareItem = row;
-      this.addCareItemDialogVisible = true;
-    },
-    async submitAddCareItem() {
-      if (!this.newCareItem.time || !this.newCareItem.quantity) {
-        this.$message.warning('请填写护理时间和护理数量');
-        return;
-      }
-      try {
-        await axios.post('/api/care-items', {
-          careItemId: this.selectedCareItem.id,
-          time: this.newCareItem.time,
-          quantity: this.newCareItem.quantity,
-        });
-        this.$message.success('护理项目添加成功');
-        this.addCareItemDialogVisible = false;
-        this.newCareItem.time = '';
-        this.newCareItem.quantity = '';
-        this.handleDailyCare(this.selectedCustomer); // 刷新护理项目列表
-      } catch (error) {
-        console.error('添加护理项目失败', error);
-        this.$message.error('添加护理项目失败');
-      }
+    updateCurrentTime() {
+      setInterval(() => {
+        this.currentTime = new Date().toLocaleString();
+      }, 1000); // 每秒更新一次
     },
   },
   mounted() {
     this.fetchCustomers();
+    this.updateCurrentTime();
   }
 };
 </script>
 
 <style scoped>
+/* 添加一些样式以美化页面 */
+/* 修改当前行高亮颜色 */
 .el-table__row.highlight-current-row {
-  background-color: #dc1c1c !important;
+  background-color: #dc1c1c !important; /* 你可以替换为任何你想要的颜色 */
 }
 </style>
