@@ -46,6 +46,24 @@
     <!-- 批量添加护理项目弹窗 -->
     <el-dialog title="批量添加护理项目" v-model="addCareItemsDialogVisible" width="30%">
       <el-form :model="careItemForm" label-width="120px">
+        <el-form-item label="护理项目名">
+          <el-select
+            v-model="purchaseParams.serviceName"
+            filterable
+            remote
+            reserve-keyword
+            placeholder="请输入关键词"
+            :remote-method="fetchAvailableServices"
+            :loading="loading"
+          >
+            <el-option
+              v-for="item in serviceOptions"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+            />
+          </el-select>
+        </el-form-item>
         <el-form-item label="购买服务日期">
           <el-date-picker v-model="careItemForm.purchaseDate" type="date" placeholder="选择日期" />
         </el-form-item>
@@ -67,6 +85,8 @@
 </template>
 
 <script>
+import axios from 'axios';
+
 export default {
   data() {
     return {
@@ -94,6 +114,9 @@ export default {
     filteredCustomers() {
       return this.customers.filter(customer => customer.name.includes(this.searchName));
     }
+  },
+  mounted() {
+    this.handleSearch()
   },
   methods: {
     handleSelectionChange(selection) {
@@ -157,7 +180,14 @@ export default {
     handleSearch() {
       // 模拟搜索逻辑
       console.log('搜索关键字:', this.searchName);
-      
+      axios.get('http://localhost:9000/careModel/findRecordByName',{
+        params:{
+          name: this.searchName
+        }
+      })
+      .then(res => {
+        this.customers = res.data.data;
+      })
     }
   },
   created() {

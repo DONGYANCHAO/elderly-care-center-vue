@@ -17,7 +17,7 @@
     <el-button type="primary" @click="handleSearch">查询</el-button> -->
     <el-table :data="filteredCustomers" style="width: 100%" @row-click="selectCustomer">
       <el-table-column prop="name" label="客户名称" width="180" />
-      <el-table-column prop="contact" label="联系方式" width="180" />
+      <el-table-column prop="phone" label="联系方式" width="180" />
       <el-table-column label="操作">
         <template #default="scope">
           <el-button type="primary" size="small" @click="showCareRecords(scope.row)">护理记录</el-button>
@@ -27,7 +27,7 @@
 
     <el-dialog title="护理记录" v-model="dialogVisible">
       <el-table :data="careRecords" style="width: 100%">
-        <el-table-column prop="date" label="日期" width="180" />
+        <el-table-column prop="price" label="价格" width="180" />
         <el-table-column prop="description" label="描述" />
         <el-table-column label="操作">
           <template #default="scope">
@@ -85,10 +85,13 @@ export default {
   methods: {
     async fetchCustomers() {
       try {
-        // const response = await axios.get('/api/customers'); // 从服务器获取客户信息
-        
-        // this.customers = response.data;// 将获取到的客户信息保存到 customers 中
-        // this.filteredCustomers = response.data;// 将获取到的客户信息保存到 filteredCustomers 中
+        const response = await axios.get('http://localhost:9000/careModel/careFindClientOfMe',{
+          params:{
+            healthkeeperId: '1',
+            name: this.searchQuery
+          }
+        }); // 从服务器获取客户信息
+        this.customers = response.data.data;// 将获取到的客户信息保存到 customers 中
         this.filteredCustomers = this.customers;
       } catch (error) {
         console.error('获取客户信息失败', error);
@@ -103,7 +106,9 @@ export default {
       this.selectedCustomer = customer;
       try {
         // const response = await axios.get(`/api/care-records/${customer.id}`); // 从服务器获取护理记录
-        // this.careRecords = response.data;// 将获取到的护理记录保存到 careRecords 中
+        // this.careRecords = this.customers.careServiceVOList;// 将获取到的护理记录保存到 careRecords 中
+
+        this.careRecords = this.selectedCustomer.careServiceVOList;
         this.dialogVisible = true;
       } catch (error) {
         console.error('获取护理记录失败', error);
@@ -112,7 +117,12 @@ export default {
     },
     async removeCareRecord(record) {
       try {
-        await axios.delete(`/api/care-records/${record.id}`); // 从服务器删除护理记录
+        await axios.delete('http://localhost:9000/careModel/deleteRecordByServiceId',{
+          params: {
+            serviceId: record.id,
+            clientId: this.selectedCustomer.id
+          }
+        }); // 从服务器删除护理记录
         this.careRecords = this.careRecords.filter(r => r.id !== record.id);
         this.$message.success('护理记录移除成功');
       } catch (error) {

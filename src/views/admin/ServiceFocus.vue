@@ -33,23 +33,23 @@
     <el-dialog title="购买护理项目" v-model="dialogVisible">
       <el-form :model="purchaseParams" ref="purchaseForm">
         <el-form-item label="护理项目名">
-  <el-select
-    v-model="purchaseParams.serviceName"
-    filterable
-    remote
-    reserve-keyword
-    placeholder="请输入关键词"
-    :remote-method="fetchAvailableServices"
-    :loading="loading"
-  >
-    <el-option
-      v-for="item in serviceOptions"
-      :key="item.value"
-      :label="item.label"
-      :value="item.value"
-    />
-  </el-select>
-</el-form-item>
+          <el-select
+            v-model="purchaseParams.serviceName"
+            filterable
+            remote
+            reserve-keyword
+            placeholder="请输入关键词"
+            :remote-method="fetchAvailableServices"
+            :loading="loading"
+          >
+            <el-option
+              v-for="item in serviceOptions"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+            />
+          </el-select>
+        </el-form-item>
         <!-- <el-form-item label="护理项目名">
           <el-input v-model="purchaseParams.serviceName" placeholder="模糊查询" clearable @keyup.enter="fetchAvailableServices"></el-input>
         </el-form-item> -->
