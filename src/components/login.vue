@@ -130,15 +130,13 @@ export default {
         })
         .then((response) => {
           console.log(response.data);
-          if (response.data.code == 200) {
-
+          if (response.data.code == 200&&this.role==1) {
             // 登录成功后跳转到首页
             this.$router.push("/parder");
-          } else if (response.data == 200) {
+          } else if (response.data.code == 200&&this.role==0) {
             // 登录成功后跳转到首页
             this.$router.push("/nurseparder");
           }
-
           console.log("登陆成功");
         })
         .catch((error) => {
