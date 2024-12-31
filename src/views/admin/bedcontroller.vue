@@ -184,10 +184,6 @@
 <script setup>
 import { onMounted, ref, reactive, watch } from 'vue'
 import { ElInput, ElMessage } from 'element-plus'
-import { reqAllRooms, reqBedDetails, reqChangeBed, reqDeleteBedDetails, reqUpdateBedDetails } from '@/api/room'
-
-// 不同布局隐藏数据
-import 'element-plus/theme-chalk/display.css'
 import UpdateForm from '@/views/component/UpdateForm.vue'
 
 defineOptions({
@@ -281,56 +277,84 @@ const shortcuts = [
   }
 ]
 
+// 定义性别选项
+const SexKV = [
+  { label: '男', value: 1 },
+  { label: '女', value: 0 }
+];
+
 // TODO 添加页面的属性
 let newList = ref({
   id: 0,
   customerName: '',
-  customerSex: 1,
+  customerSex: 1, // 默认为男
   newFloorNo: '606',
   newRoomNo: '',
   newBedNo: '',
   startDate: '',
   endDate: ''
-})
+});
 
 /**
  * 床位调换
  * @param scope
  */
 const changeBed = async (scope) => {
-  dialogStatus.value = 1
-  isVisibility.value = true
-  changeVisible()
+  dialogStatus.value = 1;
+  isVisibility.value = true;
+  changeVisible();
   newList.value = {
     ...newList.value,
     id: scope.row.id,
+    customerSex: scope.row.sex,
     customerName: scope.row.customer,
     newFloorNo: '606',
     startDate: scope.row.startDate,
     endDate: scope.row.endDate
-  }
-}
+  };
+};
 
 // date 侦听器
 watch(date, (newDate) => {
-  bedInfo.startDate = newDate?.[0] ? new Date(newDate[0]).toLocaleString() : ''
-  bedInfo.endDate = newDate?.[1] ? new Date(newDate[1]).toLocaleString() : ''
-})
+  bedInfo.startDate = newDate?.[0] ? new Date(newDate[0]).toLocaleString() : '';
+  bedInfo.endDate = newDate?.[1] ? new Date(newDate[1]).toLocaleString() : '';
+});
 
-//组件加载完成
+// 组件加载完成
 onMounted(async () => {
-  // TODO query API
-  await getBedDetails()
-})
+  await getBedDetails();
+});
 
 /**
  * 获取床位详情
  */
 async function getBedDetails() {
-  let res = await reqBedDetails(bedInfo)
-  if (res.data.code === 200) {
-    bedList.value = res.data.records
-    total.value = Number(res.data.total)
+  try {
+    // 定义 API 请求路径
+    const url = '/api/bed/details';
+    const params = new URLSearchParams({
+      sex: bedInfo.sex,
+      startDate: bedInfo.startDate,
+      endDate: bedInfo.endDate,
+      customer: bedInfo.customer,
+      usingOrHistory: bedInfo.usingOrHistory,
+      current: bedInfo.current,
+      pageSize: bedInfo.pageSize
+    });
+
+    // 使用 fetch API 发送请求
+    const response = await fetch(`${url}?${params}`);
+    const res = await response.json();
+
+    if (res.code === 200) {
+      bedList.value = res.data.records;
+      total.value = Number(res.data.total);
+    } else {
+      ElMessage.error('获取床位详情失败');
+    }
+  } catch (error) {
+    console.error('获取床位详情失败:', error);
+    ElMessage.error('获取床位详情失败，请稍后再试');
   }
 }
 
@@ -338,32 +362,29 @@ async function getBedDetails() {
  * 搜索页面查询
  */
 const handleQuery = async (visibility = false) => {
-  // TODO query API
-  if (!visibility) await getBedDetails()
-  console.log(date.value)
-}
+  if (!visibility) await getBedDetails();
+  console.log(date.value);
+};
 
 /**
  * 分页的尺寸大小改变的函数
  * @param val
  */
 const handleSizeChange = async (val) => {
-  console.log(`current pageSize: ${val}`)
-  bedInfo.current = 1
-  bedInfo.pageSize = val
-  // TODO query API
-  await getBedDetails()
-}
+  console.log(`current pageSize: ${val}`);
+  bedInfo.current = 1;
+  bedInfo.pageSize = val;
+  await getBedDetails();
+};
 
 /**
  * 当前页数改变
  * @param val
  */
 const handleCurrentChange = async (val) => {
-  console.log(`current page: ${val}`)
-  bedInfo.current = val
-  // TODO query API
-  await getBedDetails()
+  console.log(`current page: ${val}`);
+  bedInfo.current = val;
+  await getBedDetails();
 }
 
 const handleSelectionChange = (val) => {
@@ -382,46 +403,66 @@ const clearSelection = () => {
  * @param row
  */
 const deleteOne = async (row) => {
-  // TODO DeleteOne API
-  let res = await reqDeleteBedDetails([Number(row.id)])
-  console.log(res)
-  if (res.data.code == 200) {
-    ElMessage({
-      message: '删除成功',
-      type: 'success'
-    })
-    console.log(res.data)
-    handleCurrentChange(1)
-  } else {
-    ElMessage({
-      message: res.data.msg,
-      type: 'error'
-    })
+  try {
+    // 定义 API 请求路径
+    const url = `/api/bed/details/${row.id}`;
+    const response = await fetch(url, {
+      method: 'DELETE'
+    });
+    const res = await response.json();
+
+    if (res.data.code == 200) {
+      ElMessage({
+        message: '删除成功',
+        type: 'success'
+      });
+      handleCurrentChange(1);
+    } else {
+      ElMessage({
+        message: res.data.msg,
+        type: 'error'
+      });
+    }
+  } catch (error) {
+    console.error('删除床位失败:', error);
+    ElMessage.error('删除床位失败，请稍后再试');
   }
-}
+};
 
 /**
  * 删除选择的全部床位
  */
 const deleteSelection = async () => {
-  console.log(multipleSelection.value)
-  let ids = multipleSelection.value.map(item => Number(item.id))
-  let res = await reqDeleteBedDetails(ids)
-  console.log(res)
-  if (res.data.code == 200) {
-    ElMessage({
-      message: '删除成功',
-      type: 'success'
-    })
-    console.log(res.data)
-    handleCurrentChange(1)
-  } else {
-    ElMessage({
-      message: res.data.msg,
-      type: 'error'
-    })
+  try {
+    // 定义 API 请求路径
+    const url = `/api/bed/details`;
+    const ids = multipleSelection.value.map(item => item.id);
+    const response = await fetch(url, {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ ids })
+    });
+    const res = await response.json();
+
+    if (res.data.code == 200) {
+      ElMessage({
+        message: '删除成功',
+        type: 'success'
+      });
+      handleCurrentChange(1);
+    } else {
+      ElMessage({
+        message: res.data.msg,
+        type: 'error'
+      });
+    }
+  } catch (error) {
+    console.error('删除选择的全部床位失败:', error);
+    ElMessage.error('删除选择的全部床位失败，请稍后再试');
   }
-}
+};
 
 // 增加或者更新图书的抽屉是否开启
 const isVisibility = ref(false)

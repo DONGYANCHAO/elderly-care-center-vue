@@ -400,32 +400,40 @@ export default {
     this.getAllRoomsByFloor();
   },
   methods: {
-    getAllRoomsByFloor() {
-      const selectedFloorData = this.floorData[this.roomFloor];
-      if (selectedFloorData) {
-        this.roomVO = {
-          all: selectedFloorData.all,
-          kx: 0,
-          yr: 0,
-          wc: 0,
-          rooms: selectedFloorData.rooms
-        };
+  getAllRoomsByFloor() {
+    // 模拟 API 请求
+    axios.get(`/api/floors/${this.roomFloor}`)
+      .then(response => {
+        const selectedFloorData = response.data;
+        if (selectedFloorData) {
+          this.roomVO = {
+            all: selectedFloorData.all,
+            kx: 0,
+            yr: 0,
+            wc: 0,
+            rooms: selectedFloorData.rooms
+          };
 
-        // 计算有人、空闲和外出的人数
-        selectedFloorData.rooms.forEach(room => {
-          room.beds.forEach(bed => {
-            if (bed.status === 1) {
-              this.roomVO.kx += 1;
-            } else if (bed.status === 2) {
-              this.roomVO.yr += 1;
-            } else if (bed.status === 3) {
-              this.roomVO.wc += 1;
-            }
+          // 计算有人、空闲和外出的人数
+          selectedFloorData.rooms.forEach(room => {
+            room.beds.forEach(bed => {
+              if (bed.status === 1) {
+                this.roomVO.kx += 1;
+              } else if (bed.status === 2) {
+                this.roomVO.yr += 1;
+              } else if (bed.status === 3) {
+                this.roomVO.wc += 1;
+              }
+            });
           });
-        });
-      }
-    }
+        }
+      })
+      .catch(error => {
+        console.error('获取楼层房间数据失败:', error);
+        ElMessage.error('获取楼层房间数据失败，请稍后再试');
+      });
   }
+}
 };
 </script>
 
