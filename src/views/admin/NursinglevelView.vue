@@ -3,17 +3,17 @@
     <h1>护理级别管理</h1>
     <el-row :gutter="20">
       <el-col :span="1"></el-col>
-        <el-form :inline="true">
-          <el-form-item label="护理级别状态:">
-            <el-select style="width: 150px;" placeholder="请选择级别状态" v-model="statusFilter" @change="fetchNursingLevels">
-              <el-option label="启用" value="1"  ></el-option>
-              <el-option label="停用" value="0"></el-option>
-            </el-select>
-          </el-form-item>
-          <el-form-item>
+      <el-form :inline="true">
+        <el-form-item label="护理级别状态:">
+          <el-select style="width: 150px;" placeholder="请选择级别状态" v-model="statusFilter" @change="fetchNursingLevels">
+            <el-option label="启用" value="1"></el-option>
+            <el-option label="停用" value="0"></el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item>
           <el-button @click="resetStatus">重置</el-button>
         </el-form-item>
-        </el-form>
+      </el-form>
     </el-row>
     <el-row :gutter="20">
       <el-col :span="24">
@@ -80,7 +80,7 @@
     <!-- 配置项目模态框 -->
     <el-dialog title="配置项目" v-model="showConfigureModal" width="50%">
       <el-table
-        :data="projects"
+        :data="unassignedProjects"
         @selection-change="handleSelectionChange"
         style="width: 100%"
       >
@@ -159,6 +159,7 @@
 
 <script>
 import axios from 'axios';
+
 export default {
   data() {
     return {
@@ -167,7 +168,7 @@ export default {
         { id: 2, name: "二级护理", status: "0" },
         { id: 3, name: "三级护理", status: "1" },
       ], // 护理级别列表
-      filternursingLevels:[], // 过滤后的护理级别列表
+      filternursingLevels: [], // 过滤后的护理级别列表
       statusFilter: null, // 护理级别状态
       showAddModal: false, // 添加护理级别模态框
       newLevel: {
@@ -176,45 +177,11 @@ export default {
       }, // 添加护理级别
       showConfigureModal: false, // 配置项目模态框
       currentLevel: null, // 当前选中的护理级别
-      projects: [
-        {
-          id: 1,
-          name: "基础护理",
-          price: 100,
-          status: "可用",
-          executionCycle: "每日",
-          executionTimes: 1,
-          description: "提供基本的生活护理服务",
-          nursinglevel: 1, // 修改为对应的护理级别ID
-        },
-        {
-          id: 2,
-          name: "专业护理",
-          price: 200,
-          status: "可用",
-          executionCycle: "每周",
-          executionTimes: 3,
-          description: "提供专业的医疗护理服务",
-          nursinglevel: 2, // 修改为对应的护理级别ID
-        },
-        {
-          id: 3,
-          name: "高级护理",
-          price: 300,
-          status: "停用",
-          executionCycle: "每月",
-          executionTimes: 1,
-          description: "提供高级的个性化护理服务",
-          nursinglevel: 3, // 修改为对应的护理级别ID
-        },
-      ], // 项目列表
+      projects: [], // 项目列表
+      unassignedProjects: [], // 未分配的项目列表
       selectedProjects: [], // 选中的项目
       selectedNursingLevel: "", // 选中的护理级别
-      nursingLevelsProject: [
-        { value: 1, label: "一级护理" },
-        { value: 2, label: "二级护理" },
-        { value: 3, label: "三级护理" },
-      ], // 护理级别下拉框数据,
+      nursingLevelsProject: [], // 护理级别下拉框数据
       filteredNursingProjects: [], // 过滤后的护理项目
     };
   },
@@ -229,8 +196,8 @@ export default {
       // 获取护理级别列表
       axios.get('http://localhost:9000/careModel/findCareLevel')
         .then(res => {
-          this.filternursingLevels = res.data.data
-          })
+          this.filternursingLevels = res.data.data;
+        });
       if (this.statusFilter) {
         this.filternursingLevels = this.nursingLevels.filter(
           (level) => level.status === this.statusFilter
@@ -247,101 +214,69 @@ export default {
     resetStatus() {
       this.statusFilter = ""; // 重置状态过滤器
       this.fetchNursingLevels(); // 更新护理级别列表
-      this.filternursingLevels = this.nursingLevels; 
     },
-
     resetQuery() {
       this.statusFilter = ""; // 重置状态过滤器
       this.selectedNursingLevel = ""; // 重置选中的护理级别
       this.fetchNursingLevels(); // 更新护理级别列表
-      this.fetchGetAllProjects() // 重置护理项目列表
+      this.fetchGetAllProjects(); // 重置护理项目列表
     },
     toggleStatus(level) {
       // 修改护理级别状态
       level.status = level.status === 1 ? 0 : 1;
-      console.log(level)
-      axios.put('http://localhost:9000/careModel/updateCareLevel',{
+      axios.put('http://localhost:9000/careModel/updateCareLevelStatus', {
         name: level.name,
         status: level.status
-      }).then(res =>{
-        console.log(res.data.data)
-      })
+      }).then(res => {
+        console.log(res.data.data);
+        this.fetchNursingLevels(); // 更新护理级别列表
+      });
     },
     addNursingLevel() {
       // 新增护理级别
-      axios.post('http://localhost:9000/careModel/addCareLevel',{
-        name:this.newLevel.name,
-        status:this.newLevel.status
-      }).then(res =>{
-        console.log(res.data.data)
-      })
-      const newId = this.nursingLevels.length + 1;
-      this.nursingLevels.push({
-        id: newId,
+      axios.post('http://localhost:9000/careModel/addCareLevel', {
         name: this.newLevel.name,
-        status: this.newLevel.status,
+        status: this.newLevel.status
+      }).then(res => {
+        console.log(res.data.data);
+        this.fetchNursingLevels(); // 更新护理级别列表
       });
       this.newLevel = { name: "", status: "1" };
       this.showAddModal = false;
     },
-    configureProjects(level) {
-      this.currentLevel = level;
-      this.showConfigureModal = true;
-    },
-    fetchProjects() {
-      // 获取未分配级别的项目列表
-      // this.projects = [
-      //   {
-      //     id: 1,
-      //     name: "基础护理",
-      //     price: 100,
-      //     status: "可用",
-      //     executionCycle: "每日",
-      //     executionTimes: 1,
-      //     description: "提供基本的生活护理服务",
-      //     nursinglevel: 1,
-      //   },
-      //   {
-      //     id: 2,
-      //     name: "专业护理",
-      //     price: 200,
-      //     status: "可用",
-      //     executionCycle: "每周",
-      //     executionTimes: 3,
-      //     description: "提供专业的医疗护理服务",
-      //     nursinglevel: 2,
-      //   },
-      //   {
-      //     id: 3,
-      //     name: "高级护理",
-      //     price: 300,
-      //     status: "停用",
-      //     executionCycle: "每月",
-      //     executionTimes: 1,
-      //     description: "提供高级的个性化护理服务",
-      //     nursinglevel: 3,
-      //   },
-      // ];
-      axios.get('http://localhost:9000/careModel/findAllNoCareLevel')
-        .then(res => {
-          this.filteredNursingProjects = res.data.data
-        })
-    },
-    handleSelectionChange(selection) {
-      this.selectedProjects = selection;
-    },
     saveConfiguredProjects() {
       // 保存配置的护理项目
-      axios.put('http://localhost:9000/careModel/findCareServiceToCareLevel',{
+      axios.put('http://localhost:9000/careModel/findCareServiceToCareLevel', {
         careServiceIds: this.selectedProjects.map(project => project.id),
         careLevelId: this.currentLevel.id
-      }).then(res =>{
-        console.log(res.data.data)
-      })
+      }).then(res => {
+        console.log(res.data.data);
+        this.fetchGetAllProjects(); // 刷新护理项目表格
+      });
       this.showConfigureModal = false;
       this.currentLevel = null;
       this.selectedProjects = [];
-      
+    },
+    configureProjects(level) {
+      this.currentLevel = level;
+      this.fetchUnassignedProjects(); // 获取未分配的护理项目
+      this.showConfigureModal = true;
+    },
+    fetchProjects() {
+      axios.get('http://localhost:9000/careModel/findAllNoCareLevel')
+        .then(res => {
+          this.projects = res.data.data;
+        });
+    },
+    fetchUnassignedProjects() {
+      // 获取未分配的护理项目
+      axios.get('http://localhost:9000/careModel/findAllNoCareLevel')
+        .then(res => {
+          this.unassignedProjects = res.data.data;
+        });
+    },
+    handleSelectionChange(selection) {
+      this.selectedProjects = selection;
     },
     fetchNursingLevelsAll() {
       // 模拟 API 请求
@@ -353,36 +288,34 @@ export default {
     },
     removeNursinglevel(row) {
       // 移除护理级别
-      // this.projects = this.projects.filter((project) => pr
-      axios.delete('http://localhost:9000/careModel/deleteCareLevelServiceById',{
+      axios.delete('http://localhost:9000/careModel/deleteCareLevelServiceById', {
         params: {
           careLevelId: row.careLevelId,
           serviceId: row.id
         }
-      })
-      this.fetchGetAllProjects()
+      }).then(() => {
+        this.fetchGetAllProjects(); // 刷新护理项目表格
+      });
     },
     filterFetchNursingProjects() {
       // 模拟 API 请求
       if (this.selectedNursingLevel === "") {
+        this.filteredNursingProjects = [];
       } else {
-        // this.filteredNursingProjects = this.filteredNursingProjects.filter(
-        //   (project) => project.nursinglevel === parseInt(this.selectedNursingLevel)
-        // );
-        axios.get('http://localhost:9000/careModel/findCareLevelService',{
-          params:{
+        axios.get('http://localhost:9000/careModel/findCareLevelService', {
+          params: {
             careLevelId: this.selectedNursingLevel
           }
-        }).then(res =>{
-          this.filteredNursingProjects = res.data.data
-        })
+        }).then(res => {
+          this.filteredNursingProjects = res.data.data;
+        });
       }
     },
-    async fetchGetAllProjects(){
+    async fetchGetAllProjects() {
       await axios.get('http://localhost:9000/careModel/findCareLevelService')
         .then(res => {
-          this.filteredNursingProjects = res.data.data
-        })
+          this.filteredNursingProjects = res.data.data;
+        });
     },
   },
 };
