@@ -16,6 +16,8 @@ const API = {
  * @param data
  */
 export const reqAllRoomsByRoomFloor = (data) => {
+  console.log(11111111);
+  
   return request.get(API.GET_ALL_ROOMS_BYFLOOR_URL + `?roomFloor=${data}`);
 }
 
