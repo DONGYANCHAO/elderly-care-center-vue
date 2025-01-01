@@ -9,10 +9,19 @@
       </el-form-item>
     </el-form>
 
-    <el-table :data="clients" style="width: 100%" @row-click="fetchServiceProjects">
+    <el-table :data="paginatedClients" style="width: 100%" @row-click="fetchServiceProjects">
       <el-table-column label="客户姓名" prop="name"></el-table-column>
       <el-table-column label="联系方式" prop="phone"></el-table-column>
     </el-table>
+
+    <el-pagination
+      class="pagination"
+      @current-change="handleCurrentChange"
+      :current-page="currentPage"
+      :page-size="pageSize"
+      :total="clients.length"
+      layout="total, prev, pager, next, jumper">
+    </el-pagination>
 
     <el-divider></el-divider>
 
@@ -50,9 +59,6 @@
             />
           </el-select>
         </el-form-item>
-        <!-- <el-form-item label="护理项目名">
-          <el-input v-model="purchaseParams.serviceName" placeholder="模糊查询" clearable @keyup.enter="fetchAvailableServices"></el-input>
-        </el-form-item> -->
         <el-form-item label="数量">
           <el-input-number v-model="purchaseParams.quantity" :min="1"></el-input-number>
         </el-form-item>
@@ -61,12 +67,11 @@
         </el-form-item>
       </el-form>
       <template #footer>
-        <span  class="dialog-footer">
-        <el-button @click="dialogVisible = false">取 消</el-button>
-        <el-button type="primary" @click="addService">确 定</el-button>
-      </span>
+        <span class="dialog-footer">
+          <el-button @click="dialogVisible = false">取 消</el-button>
+          <el-button type="primary" @click="addService">确 定</el-button>
+        </span>
       </template>
-     
     </el-dialog>
 
     <el-button type="primary" @click="dialogVisible = true">购买护理项目</el-button>
@@ -74,7 +79,7 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue';
+import { onMounted, ref, computed } from 'vue';
 import axios from 'axios';
 
 const searchParams = ref({ name: '' });
@@ -83,6 +88,13 @@ const serviceProjects = ref([]);
 const dialogVisible = ref(false);
 const purchaseParams = ref([]);
 const selectedClient = ref(null);
+const currentPage = ref(1);
+const pageSize = ref(10);
+
+onMounted(() => {
+  fetchClients();
+  fetchServiceProjects();
+});
 
 const fetchClients = async () => {
   const response = await axios.get('http://localhost:9000/admin/find', { params: searchParams.value });
@@ -95,11 +107,17 @@ const fetchServiceProjects = async (client) => {
   selectedClient.value = client;
 };
 
+const paginatedClients = computed(() => {
+  const start = (currentPage.value - 1) * pageSize.value;
+  return clients.value.slice(start, start + pageSize.value);
+});
+
+const handleCurrentChange = (page) => {
+  currentPage.value = page;
+};
+
 const renewService = async (service) => {
-  // const newQuantity = prompt('请输入续费数量', '1');
-  // const newExpiryDate = prompt('请输入新的到期时间', new Date().toISOString().split('T')[0]);
-  // await axios.post(`/api/services/${service.id}/renew`, { quantity: newQuantity, expiryDate: newExpiryDate });
-  // fetchServiceProjects(service.client);
+  // 续费逻辑
 };
 
 const removeService = async (service) => {
@@ -137,6 +155,10 @@ const addService = async () => {
   fetchServiceProjects(selectedClient.value);
 };
 </script>
+
 <style scoped>
 /* 添加样式 */
+.pagination {
+  margin: 20px 0;
+}
 </style>
