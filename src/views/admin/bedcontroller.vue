@@ -181,7 +181,6 @@ import { onMounted, ref, reactive, watch, computed } from 'vue'
 import { ElInput, ElMessage, ElLoading } from 'element-plus'
 import axios from 'axios'
 import { debounce } from 'lodash'
-import { search } from 'core-js/fn/symbol'
 
 defineOptions({
   name: 'BedManage'
@@ -362,6 +361,33 @@ async function fetchRooms() {
   }
 }
 
+const search = async () => {
+  // 构建请求参数
+  const params = {
+    customer: bedInfo.customer,
+    startDate: date.value ? date.value[0] : '',
+    endDate: date.value ? date.value[1] : '',
+    sex: bedInfo.sex,
+    usingOrHistory: bedInfo.usingOrHistory
+  };
+
+  // 发送 AJAX 请求
+  try {
+    const response = await axios.get('http://localhost:9000/room/search', { params });
+    if (response.data.code === 200) {
+      bedList.value = response.data.data;
+      total.value = response.data.total;
+    } else {
+      ElMessage.error('搜索失败');
+    }
+  } catch (error) {
+    console.error('搜索失败:', error);
+    ElMessage.error('搜索失败，请稍后再试');
+  }
+};
+
+
+
 // 搜索页面查询
 const handleQuery = async (resetPage = true) => {
   if (resetPage) {
@@ -440,9 +466,7 @@ const change = async (scope) => {
   }
 }
 
-const search=()=>{
 
-}
 
 
 const isVisibility = ref(false)
