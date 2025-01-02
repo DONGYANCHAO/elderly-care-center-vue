@@ -63,12 +63,12 @@
             操作
           </template>
           <template #default="scope">
-            <!-- <el-button v-if="bedInfo.usingOrHistory == 'USING'" type="primary" @click="changeBed(scope)">
+            <el-button v-if="bedInfo.usingOrHistory == 'USING'" type="primary" @click="changeBed(scope)">
               <span class="hidden-sm-and-down">床位调换</span>
-            </el-button> -->
-            <el-button v-if="bedInfo.usingOrHistory == 'USING'" type="info" @click="change(scope)">
-              <span class="hidden-sm-and-down">修改</span>
             </el-button>
+            <!-- <el-button v-if="bedInfo.usingOrHistory == 'USING'" type="info" @click="change(scope)">
+              <span class="hidden-sm-and-down">修改</span>
+            </el-button> -->
             <el-button v-if="bedInfo.usingOrHistory == 'USING'" type="danger" @click="deleteOne(scope.row)">
               <span class="hidden-sm-and-down">删除</span>
             </el-button>
@@ -102,14 +102,7 @@
         layout="total, sizes, prev, pager, next, jumper" />
     </el-card>
 
-    <el-popconfirm v-if="bedInfo.usingOrHistory !== 'USING'" width="220" :icon="InfoFilled" icon-color="red"
-      title="确定删除吗?" @confirm="deleteOne(scope.row)">
-      <template #reference>
-        <el-button type="danger">
-          <span class="hidden-sm-and-down">删除</span>
-        </el-button>
-      </template>
-    </el-popconfirm>
+
 
     <!-- 页面修改对话框 -->
     <el-dialog destroy-on-close v-model="isVisibility" :title="dialogStatus == 1 ? '床位互换' : '信息修改'" width="500">
@@ -180,7 +173,7 @@
 import { onMounted, ref, reactive, watch, computed } from 'vue'
 import { ElInput, ElMessage, ElLoading } from 'element-plus'
 import axios from 'axios'
-import { debounce } from 'lodash'
+
 
 defineOptions({
   name: 'BedManage'
@@ -304,8 +297,10 @@ onMounted(async () => {
 
   // 注释掉从后端获取数据的调用
   await getBedDetails()
-  await fetchRooms()
+  // await fetchRooms()
 })
+
+
 
 // 获取床位详情
 async function getBedDetails() {
@@ -361,6 +356,7 @@ async function fetchRooms() {
   }
 }
 
+// 搜索页面查询
 const search = async () => {
   // 构建请求参数
   const params = {
@@ -373,10 +369,12 @@ const search = async () => {
 
   // 发送 AJAX 请求
   try {
-    const response = await axios.get('http://localhost:9000/room/search', { params });
+    const response = await axios.get('http://localhost:9000/room/findBedDetails', { params });
+    console.log('Response Data:', response.data);
     if (response.data.code === 200) {
       bedList.value = response.data.data;
-      total.value = response.data.total;
+      console.log(bedList.value)
+      total.value = response.data.length;
     } else {
       ElMessage.error('搜索失败');
     }
@@ -393,11 +391,11 @@ const handleQuery = async (resetPage = true) => {
   if (resetPage) {
     bedInfo.current = 1
   }
-  await getBedDetails()
+  // await getBedDetails()
 }
 
 // 防抖处理
-const debouncedHandleQuery = debounce(handleQuery, 300)
+// const debouncedHandleQuery = debounce(handleQuery, 300)
 
 // 当前页数改变
 const handleCurrentChange = (newPage) => {
@@ -418,19 +416,19 @@ const clearSelection = () => {
 // 删除床位
 const deleteOne = async (row) => {
   console.log(row.id)
-  axios.delete('http://localhost:9000/room/deleteRoom', {
+  axios.delete('http://localhost:9000/room/deleteBed', {
     params: {
       id: row.id
     }
-    
   }).then(res => {
-    if (res.code === 200) {
+    if (res.data.code === 200) {
       ElMessage.success('删除成功');
       getBedDetails();
     } else {
       ElMessage.error(res.msg);
     }
   })
+  getBedDetails()
 }
 
 
@@ -487,7 +485,7 @@ const resetForm = () => {
   date.value = []
   bedInfo.startDate = ''
   bedInfo.endDate = ''
-  handleQuery()
+  getBedDetails()
 }
 </script>
 

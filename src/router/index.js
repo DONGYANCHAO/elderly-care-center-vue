@@ -86,8 +86,8 @@ const routes = [
         meta: { dict: { type: {} } } // 添加 dict type 元数据
       },
       {
-        path: '/badview',
-        name: 'badview', 
+        path: '/bedview',
+        name: 'bedview', 
         component: () => import('@/views/admin/bedview.vue'),
       },
       {
@@ -106,8 +106,8 @@ const routes = [
         component: () => import('@/views/admin/NursingProjectView.vue'),
       },
       {
-        path: '/badcontroller',
-        name: 'badcontroller', 
+        path: '/bedcontroller',
+        name: 'bedcontroller', 
         component: () => import('@/views/admin/bedcontroller.vue'),
       },
       {
