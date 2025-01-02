@@ -3,28 +3,23 @@
     <el-container>
       <el-aside width="240px" class="sidebar">
         <div class="logo">
-          <img src="@/assets/log.png" alt="logo" class="logo-img"/>
+          <img src="@/assets/log.png" alt="logo" class="logo-img" />
           <span class="logo-text">医院管理系统</span>
         </div>
-        <el-menu
-          default-active="2"
-          class="el-menu-vertical-demo"
-          @open="handleOpen"
-          @close="handleClose"
-          background-color="#001529"
-          text-color="#fff"
-          :collapse-transition="false"
-          router>
+        <el-menu default-active="2" class="el-menu-vertical-demo" @open="handleOpen" @close="handleClose"
+          background-color="#001529" text-color="#fff" :collapse-transition="false" router>
           <el-sub-menu index="1">
             <template #title>
               <i class="el-icon-location"></i>
               <span>健康管家</span>
             </template>
             <el-menu-item-group>
-                <el-menu-item index="/dailyCareView" :class="{ 'is-active': $route.path === '/dailyCareView' }">日常护理</el-menu-item>
+              <el-menu-item index="/dailyCareView"
+                :class="{ 'is-active': $route.path === '/dailyCareView' }">日常护理</el-menu-item>
             </el-menu-item-group>
             <el-menu-item-group>
-              <el-menu-item index="/healthButlerNursingRecordsView" :class="{ 'is-active': $route.path === '/healthButlerNursingRecordsView' }">护理记录</el-menu-item>
+              <el-menu-item index="/healthButlerNursingRecordsView"
+                :class="{ 'is-active': $route.path === '/healthButlerNursingRecordsView' }">护理记录</el-menu-item>
             </el-menu-item-group>
           </el-sub-menu>
           <el-sub-menu index="2">
@@ -33,13 +28,15 @@
               <span>客户管理</span>
             </template>
             <el-menu-item-group>
-                <el-menu-item index="/outingapply" :class="{ 'is-active': $route.path === '/outingapply' }">外出申请</el-menu-item>
+              <el-menu-item index="/outingapply"
+                :class="{ 'is-active': $route.path === '/outingapply' }">外出申请</el-menu-item>
             </el-menu-item-group>
             <el-menu-item-group>
-                <el-menu-item index="/nurseWithdra" :class="{ 'is-active': $route.path === '/nurseWithdra' }">退住申请</el-menu-item>
+              <el-menu-item index="/nurseWithdra"
+                :class="{ 'is-active': $route.path === '/nurseWithdra' }">退住申请</el-menu-item>
             </el-menu-item-group>
           </el-sub-menu>
-          
+
         </el-menu>
       </el-aside>
 
@@ -56,21 +53,16 @@
             </el-breadcrumb>
           </div>
           <div class="nav-right">
-            <el-input
-              placeholder="搜索..."
-              prefix-icon="el-icon-search"
-              size="small"
-              class="search-input"
-            />
+            <el-input placeholder="搜索..." prefix-icon="el-icon-search" size="small" class="search-input" />
             <el-dropdown>
               <span class="user-info">
-                <el-avatar size="small" src="@/assets/user.png"></el-avatar>
-                <span>用户名</span>
+                <el-avatar size="small" :src="require('@/assets/user.png')"></el-avatar>
+                <span>{{ username }}</span>
               </span>
               <template #dropdown>
                 <el-dropdown-menu>
                   <el-dropdown-item>个人中心</el-dropdown-item>
-                  <el-dropdown-item>退出登录</el-dropdown-item>
+                  <el-dropdown-item @click="logout()">退出登录</el-dropdown-item>
                 </el-dropdown-menu>
               </template>
             </el-dropdown>
@@ -91,11 +83,13 @@
 </template>
 
 <script>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 
 export default {
   name: 'Parder',
   setup() {
+    const router = useRouter()
     const openSubmenu = ref('')
 
     const handleOpen = (key, keyPath) => {
@@ -105,11 +99,17 @@ export default {
     const handleClose = (key, keyPath) => {
       console.log(key, keyPath)
     }
+    const username = localStorage.getItem('username')
+    const logout = () => {
+      router.push('/login')
+    }
 
     return {
       openSubmenu,
       handleOpen,
-      handleClose
+      handleClose,
+      logout,
+      username
     }
   }
 }
@@ -159,7 +159,7 @@ export default {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  box-shadow: 0 1px 4px rgba(0,21,41,.08);
+  box-shadow: 0 1px 4px rgba(0, 21, 41, .08);
   position: fixed;
   width: calc(100% - 240px);
   right: 0;
@@ -207,7 +207,9 @@ export default {
 }
 
 .is-active {
-  background-color: #409EFF; /* 选中项的背景色 */
-  color: #fff; /* 选中项的文字颜色 */
+  background-color: #409EFF;
+  /* 选中项的背景色 */
+  color: #fff;
+  /* 选中项的文字颜色 */
 }
 </style>

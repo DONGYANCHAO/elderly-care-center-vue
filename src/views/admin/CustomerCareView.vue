@@ -4,23 +4,17 @@
     <el-form>
       <el-form-item label="客户姓名:">
         <el-input v-model="searchName" placeholder="请输入客户名字" style="width: 200px; margin-bottom: 10px;" />
-        <el-button type="primary" 
-          @click="handleSearch"
-          style="margin-left: 10px;margin-bottom: 10px;"
-        >搜索</el-button>
+        <el-button type="primary" @click="handleSearch" style="margin-left: 10px;margin-bottom: 10px;">搜索</el-button>
       </el-form-item>
     </el-form>
     <el-table :data="filteredCustomers" style="width: 100%">
       <el-table-column type="selection" width="55">
         <template #default="scope">
-          <el-checkbox 
-            v-model="scope.row.selected" 
-            @change="handleCheckboxChange(scope.row)"
-          />
+          <el-checkbox v-model="scope.row.selected" @change="handleCheckboxChange(scope.row)" />
         </template>
       </el-table-column>
       <el-table-column prop="name" label="客户名字" />
-      <el-table-column prop="careType" label="护理类型" >
+      <el-table-column prop="careType" label="护理类型">
         <template #default="scope">
           <el-tag>
             {{ scope.row.careType == 0 ? '自理老人' : '护理老人' }}
@@ -58,31 +52,14 @@
     <el-dialog title="批量添加护理项目" v-model="addCareItemsDialogVisible" width="30%">
       <el-form :model="careItemForm" label-width="120px">
         <el-form-item label="护理项目名">
-          <el-select
-            v-model="careItemForm.serviceId"
-            filterable
-            remote
-            reserve-keyword
-            placeholder="请输入关键词"
-            :remote-method="fetchAvailableServices"
-            :loading="loading"
-          >
-            <el-option
-              v-for="item in serviceOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
+          <el-select v-model="careItemForm.serviceId" filterable remote reserve-keyword placeholder="请输入关键词"
+            :remote-method="fetchAvailableServices" :loading="loading">
+            <el-option v-for="item in serviceOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
         <el-form-item label="护工人员">
           <el-select v-model="selectedHealthkeeperId" placeholder="请选择护工人员">
-            <el-option
-              v-for="item in healthkeeperOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
+            <el-option v-for="item in healthkeeperOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
         <el-form-item label="购买服务日期">
@@ -146,9 +123,9 @@ export default {
       selectedHealthkeeper: null,
       loading: false,
       selectedCustomers: [],
-      healthkeeperOptions:[],
-      selectedHealthkeeperId:'',
-      selectedCustomerRow:null,
+      healthkeeperOptions: [],
+      selectedHealthkeeperId: '',
+      selectedCustomerRow: null,
       removeCareItemsDialogVisible: false,
       selectedCustomerCareItems: [],
     };
@@ -193,14 +170,16 @@ export default {
       // 模拟设置护理级别
       this.selectedCustomer.careLevel = this.selectedCareLevel;
       this.careLevelDialogVisible = false;
-      axios.get('http://localhost:9000/careModel/updateClientCareType',{
+      axios.get('http://localhost:9000/careModel/updateClientCareType', {
         params: {
           clientId: this.selectedCustomer.id,
           careTypeId: this.selectedCareType
         }
+      }).then(res => {
+        this.handleSearch()
       })
       this.selectedCareType = ''
-      this.handleSearch()
+
     },
     modifyCareLevel(customer) {
       // 模拟修改护理级别
@@ -242,12 +221,12 @@ export default {
           name: this.searchName
         }
       })
-      .then(res => {
-        this.customers = res.data.data;
-      })
-      .catch(error => {
-        console.error('搜索客户失败', error);
-      });
+        .then(res => {
+          this.customers = res.data.data;
+        })
+        .catch(error => {
+          console.error('搜索客户失败', error);
+        });
     },
     fetchAvailableServices(query) {
       if (query !== '') {
@@ -255,15 +234,15 @@ export default {
         setTimeout(() => {
           this.loading = false;
           axios.get('http://localhost:9000/careModel/findAllCare')
-          .then(res => {
-            this.serviceOptions = res.data.data.map(item => ({
-              value: item.id,
-              label: item.name
-            }));
-          })
-          .catch(error => {
-            console.error('搜索服务失败', error);
-          })
+            .then(res => {
+              this.serviceOptions = res.data.data.map(item => ({
+                value: item.id,
+                label: item.name
+              }));
+            })
+            .catch(error => {
+              console.error('搜索服务失败', error);
+            })
           // 假设 this.list 是一个包含服务选项的数组
           this.serviceOptions = this.serviceOptions.filter(item => {
             return item.label.toLowerCase().indexOf(query.toLowerCase()) > -1;
@@ -275,15 +254,15 @@ export default {
     },
     fetchHealthkeepers() {
       axios.get('http://localhost:9000/careModel/findHealthKeeper')
-      .then(res => {
-        this.healthkeeperOptions = res.data.data.map(item => ({
-          value: item.id,
-          label: item.name
-        }));
-      })
-      .catch(error => {
-        console.error('搜索服务失败',error);
-      })
+        .then(res => {
+          this.healthkeeperOptions = res.data.data.map(item => ({
+            value: item.id,
+            label: item.name
+          }));
+        })
+        .catch(error => {
+          console.error('搜索服务失败', error);
+        })
     },
     showRemoveCareItemsDialog() {
       if (this.selectedCustomers.length === 0) {
@@ -291,11 +270,11 @@ export default {
         return;
       }
       // 假设每个客户只有一个护理项目，实际应用中可能需要根据实际情况调整
-      this.selectedCustomerCareItems = this.selectedCustomers.flatMap(customer => 
+      this.selectedCustomerCareItems = this.selectedCustomers.flatMap(customer =>
         this.careItems.filter(item => item.clientId === customer.id)
       );
       this.removeCareItemsDialogVisible = true;
-      axios.get('http://localhost:9000/careModel/findClientById',{
+      axios.get('http://localhost:9000/careModel/findClientById', {
         params: {
           clientId: this.selectedCustomerRow.id
         }
@@ -307,23 +286,23 @@ export default {
           console.error('Error fetching client:', error);
         });
     },
-  removeCareItem(item) {
-    // 删除护理项目逻辑
-    // 发送删除请求到后端
-    axios.delete('http://localhost:9000/careModel/deleteRecordByServiceId', {
-      params: {
-        serviceId: item.serviceId,
-        clientId: this.selectedCustomerRow.id
-      }
-    })
-    .then(() => {
-      this.$message.success('护理项目删除成功');
-      this.removeCareItemsDialogVisible = false;
-    })
-    .catch(error => {
-      console.error('删除护理项目失败', error);
-      this.$message.error('删除护理项目失败');
-    });
+    removeCareItem(item) {
+      // 删除护理项目逻辑
+      // 发送删除请求到后端
+      axios.delete('http://localhost:9000/careModel/deleteRecordByServiceId', {
+        params: {
+          serviceId: item.serviceId,
+          clientId: this.selectedCustomerRow.id
+        }
+      })
+        .then(() => {
+          this.$message.success('护理项目删除成功');
+          this.removeCareItemsDialogVisible = false;
+        })
+        .catch(error => {
+          console.error('删除护理项目失败', error);
+          this.$message.error('删除护理项目失败');
+        });
     },
   },
   created() {

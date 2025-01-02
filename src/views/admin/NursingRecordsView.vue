@@ -49,7 +49,7 @@
 
 <script>
 import axios from 'axios';
-import { ElMessageBox } from 'element-plus'; // 引入 ElMessageBox
+import { ElMessageBox, ElMessage } from 'element-plus'; // 引入 ElMessageBox 和 ElMessage
 
 export default {
   data() {
@@ -61,6 +61,8 @@ export default {
       filteredClients: [], // 新增属性
       currentPage: 1, // 当前页码
       pageSize: 10, // 每页显示的数据条数
+      serviceId:'',
+      clientId:''
     };
   },
   computed: {
@@ -103,18 +105,24 @@ export default {
     reset(){
       this.searchName = '';
       this.fetchClients();
-    }
-    ,
+    },
     async showNursingRecords(client) {
+      console.log('showNursingRecords called with client:', client); // 调试信息
       this.nursingRecords = [];
       try {
+        
         const response = await axios.get('http://localhost:9000/careModel/findRecordByServiceId', {
           params: { serviceId: client.serviceId }
         });
         this.nursingRecords = response.data.data;
         this.dialogVisible = true;
+        console.log('Fetched nursing records:', this.nursingRecords); // 调试信息
       } catch (error) {
         console.error('获取护理记录失败', error);
+        ElMessage({
+          type: 'error',
+          message: '获取护理记录失败，请重试'
+        });
       }
     },
     async removeNursingRecord(record) {
@@ -136,15 +144,14 @@ export default {
           this.handleSearch();
         }).catch(() => {
           // 用户点击取消
-          this.$message({
+          ElMessage({
             type: 'info',
             message: '已取消删除'
           });
         });
       } catch (error) {
         console.error('移除护理记录失败', error);
-        // 提示用户删除失败
-        this.$message({
+        ElMessage({
           type: 'error',
           message: '删除护理记录失败，请重试'
         });
