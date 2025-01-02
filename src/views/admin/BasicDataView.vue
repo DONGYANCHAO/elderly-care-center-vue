@@ -9,8 +9,8 @@
         />
         <el-form-item label="角色">
           <el-select v-model="search.role" placeholder="请选择角色" style="width: 200px; margin-bottom: 20px;">
-            <el-option label="管理员" value=1 />
-            <el-option label="护工" value=2 />
+            <el-option label="管理员" value="1" />
+            <el-option label="健康管家" value="0" />
           </el-select>
         </el-form-item>
         <el-button
@@ -47,7 +47,11 @@
 
     <el-table :data="filteredUsers" style="width: 100%">
       <el-table-column prop="username" label="用户名" width="180" />
-      <el-table-column prop="role" label="角色" width="180" />
+      <!-- <el-table-column prop="role" label="角色" width="180" >
+        <template #default="scope">
+          {{ scope.row.role === 1 ? '管理员' : '健康管家' }}
+        </template>
+      </el-table-column> -->
       <el-table-column label="操作">
         <template #default="scope">
           <el-button type="primary" size="small" @click="handleEdit(scope.$index, scope.row)">修改</el-button>
@@ -61,8 +65,8 @@
         </el-form-item>
         <el-form-item label="角色">
           <el-select v-model="form.role" placeholder="请选择角色">
-            <el-option label="管理员" value=1></el-option>
-            <el-option label="健康管家" value=2></el-option>
+            <el-option label="管理员" value="1"></el-option>
+            <el-option label="健康管家" value="0"></el-option>
           </el-select>
         </el-form-item>
       </el-form>
@@ -82,8 +86,8 @@
         </el-form-item>
         <el-form-item label="角色">
           <el-select v-model="addForm.role" placeholder="请选择角色">
-            <el-option label="管理员" value=1></el-option>
-            <el-option label="用户" value=2></el-option>
+            <el-option label="管理员" value="1"></el-option>
+            <el-option label="健康管家" value="0"></el-option>
           </el-select>
         </el-form-item>
       </el-form>
@@ -140,6 +144,7 @@ export default {
         this.users = response.data.data;
         this.filteredUsers = response.data.data; // 初始化 filteredUsers
         this.filteredUsers = this.users;
+        console.log(this.filteredUsers);
       } catch (error) {
         console.error('获取用户列表失败', error);
       }

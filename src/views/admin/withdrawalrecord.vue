@@ -19,7 +19,7 @@
       </el-form-item>
       <el-form-item>
         <el-button type="primary" @click="handleQuery">搜索</el-button>
-        <el-button  @click="resetQuery">重置</el-button>
+        <el-button @click="resetQuery">重置</el-button>
       </el-form-item>
     </el-form>
 
@@ -45,16 +45,16 @@
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table  :data="recordList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center"   @selection-change="handleRowClick"/>
+    <!-- 数据表格 -->
+    <el-table :data="paginatedList" @selection-change="handleSelectionChange">
+      <el-table-column type="selection" width="55" align="center" @selection-change="handleRowClick" />
       <el-table-column label="客户姓名" align="center" prop="name" />
       <el-table-column label="退住状态" align="center" prop="withdrawalType">
         <template #default="scope">
-          <!-- 0 正常退住，1 死亡退住，2 保留床位 -->
           <span>
             {{ 
-            scope.row.withdrawalType===0?'正常退住':
-            scope.row.withdrawalType===1?'死亡退住' : '保留床位'
+              scope.row.withdrawalType === 0 ? '正常退住' :
+              scope.row.withdrawalType === 1 ? '死亡退住' : '保留床位'
             }}
           </span>
         </template>
@@ -65,20 +65,22 @@
           <span>{{ formatDate(scope.row.withdrawalTime) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="审批状态" align="center" prop="approvalStatus" >
+      <el-table-column label="审批状态" align="center" prop="approvalStatus">
         <template #default="scope">
-          <!-- 0 未审批，1 已批准，2 已拒绝 -->
-          <span>{{ scope.row.approvalStatus===0?'未通过':'通过' }}</span>
+          <span>{{ scope.row.approvalStatus === 0 ? '未通过' : '通过' }}</span>
         </template>
       </el-table-column>
     </el-table>
-    
-    <pagination
-      v-show="total>0"
+
+    <!-- 分页器 -->
+    <el-pagination
+      v-show="total > 0"
       :total="total"
-      v-model:page="queryParams.pageNum"
-      v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      v-model:current-page="queryParams.pageNum"
+      v-model:page-size="queryParams.pageSize"
+      :page-sizes="[5]"
+      layout="total, prev, pager, next, jumper"
+      @current-change="handlePageChange"
     />
 
     <!-- 添加或修改退住登记对话框 -->
@@ -129,23 +131,29 @@
 <script setup name="Record">
 import axios from 'axios';
 import { ref, reactive, toRefs, getCurrentInstance } from 'vue'
-import { ElMessage,ElMessageBox  } from 'element-plus';
+import { ElMessage, ElMessageBox } from 'element-plus';
 
 const { proxy } = getCurrentInstance();
 
 const recordList = ref([
-  { id: 1, clientname: 101, withdrawalType: "已退住", reason: "个人原因", withdrawalTime: "2022-01-01", approvalStatus: "已批准" },
-  { id: 2, clientname: 102, withdrawalType: "已退住", reason: "健康原因", withdrawalTime: "2022-02-01", approvalStatus: "已批准" },
-  { id: 3, clientname: 103, withdrawalType: "已退住", reason: "家庭原因", withdrawalTime: "2022-03-01", approvalStatus: "已批准" },
-  { id: 4, clientname: 104, withdrawalType: "已退住", reason: "其他原因", withdrawalTime: "2022-04-01", approvalStatus: "已批准" },
+  { id: 1, name: '张三', withdrawalType: 0, reason: '个人原因', withdrawalTime: '2022-01-01', approvalStatus: 1 },
+  { id: 2, name: '李四', withdrawalType: 1, reason: '健康原因', withdrawalTime: '2022-02-01', approvalStatus: 1 },
+  { id: 3, name: '王五', withdrawalType: 2, reason: '家庭原因', withdrawalTime: '2022-03-01', approvalStatus: 1 },
+  { id: 4, name: '赵六', withdrawalType: 0, reason: '其他原因', withdrawalTime: '2022-04-01', approvalStatus: 1 },
+  { id: 5, name: '孙七', withdrawalType: 1, reason: '个人原因', withdrawalTime: '2022-05-01', approvalStatus: 1 },
+  { id: 6, name: '周八', withdrawalType: 2, reason: '健康原因', withdrawalTime: '2022-06-01', approvalStatus: 1 },
+  { id: 7, name: '吴九', withdrawalType: 0, reason: '家庭原因', withdrawalTime: '2022-07-01', approvalStatus: 1 },
+  { id: 8, name: '郑十', withdrawalType: 1, reason: '其他原因', withdrawalTime: '2022-08-01', approvalStatus: 1 },
 ]);
+
+const paginatedList = ref([]); // 当前页的数据
 const open = ref(false);
 const loading = ref(true);
 const showSearch = ref(true);
 const ids = ref([]);
 const single = ref(true);
 const multiple = ref(true);
-const total = ref(4); // 根据实际数据量调整
+const total = ref(0); // 总记录数
 const title = ref("");
 const selectedRow = ref(null);
 
@@ -153,15 +161,11 @@ const data = reactive({
   form: {},
   queryParams: {
     pageNum: 1,
-    pageSize: 10,
-    id: null,
-    clientId: null,
+    pageSize: 10, // 每页显示 10 条数据
     name: null,
     reason: null,
-    approvalStatus: null,
   },
-  rules: {
-  }
+  rules: {}
 });
 
 const { queryParams, form, rules } = toRefs(data);
@@ -178,41 +182,29 @@ function getList() {
   // 模拟API调用
   setTimeout(() => {
     // 获取数据
-    axios.post("http://localhost:9000/recode/getall",queryParams.value)
+    axios.post("http://localhost:9000/recode/getall", queryParams.value)
       .then(res => {
-        recordList.value = res.data.data
+        recordList.value = res.data.data;
+        total.value = recordList.value.length; // 总记录数
+        handlePagination(); // 处理分页
       })
-    total.value = recordList.value.length; // 根据实际数据量调整
-    loading.value = false;
+      .finally(() => {
+        loading.value = false;
+      });
   }, 1000);
 }
 
-// 取消按钮
-function cancel() {
-  open.value = false;
-  reset();
-}
-
-// 表单重置
-function reset() {
-  form.value = {
-    id: null,
-    clientId: null,
-    withdrawalType: null,
-    reason: null,
-    withdrawalTime: null,
-    approvalStatus: null,
-    delmark: null
-  };
-  if (proxy && proxy.resetForm) {
-    proxy.resetForm("recordRef");
-  }
+/** 处理分页逻辑 */
+function handlePagination() {
+  const start = (queryParams.value.pageNum - 1) * queryParams.value.pageSize;
+  const end = start + queryParams.value.pageSize;
+  paginatedList.value = recordList.value.slice(start, end); // 截取当前页数据
 }
 
 /** 搜索按钮操作 */
 function handleQuery() {
   queryParams.value.pageNum = 1;
-  getList();
+  handlePagination();
 }
 
 /** 重置按钮操作 */
@@ -220,7 +212,13 @@ function resetQuery() {
   if (proxy && proxy.resetForm) {
     proxy.resetForm("queryRef");
   }
-  handleQuery();
+  queryParams.value = {
+    pageNum: 1,
+    pageSize: 5,
+    name: null,
+    reason: null,
+  };
+  handlePagination();
 }
 
 // 多选框选中数据
@@ -229,16 +227,16 @@ function handleSelectionChange(selection) {
   single.value = selection.length !== 1;
   multiple.value = selection.length === 1;
   if (selection.length === 1) {
-    handleRowClick(selection[0])
+    handleRowClick(selection[0]);
   } else {
-    selectedRow.value = null
+    selectedRow.value = null;
   }
 }
 
-function handleRowClick (row) {
+function handleRowClick(row) {
   selectedRow.value = row;
   console.log(selectedRow.value);
-};
+}
 
 /** 审核按钮操作 */
 function handleUpdate() {
@@ -286,8 +284,8 @@ function handleDelete(row) {
       }
     ).then(() => {
       const ids = Array.isArray(_ids) ? _ids.join(",") : _ids;
-      axios.delete("http://localhost:9000/recode/deleteRecord",{
-        params:{ids: ids}
+      axios.delete("http://localhost:9000/recode/deleteRecord", {
+        params: { ids: ids }
       })
         .then(() => {
           ElMessage.success("删除成功");
@@ -297,5 +295,25 @@ function handleDelete(row) {
   }
 }
 
+/** 分页器页码变化事件 */
+function handlePageChange(pageNum) {
+  queryParams.value.pageNum = pageNum;
+  handlePagination();
+}
+
+// 初始化
 getList();
 </script>
+
+<style scoped>
+.app-container {
+  padding: 20px;
+}
+.mb8 {
+  margin-bottom: 8px;
+}
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+}
+</style>
