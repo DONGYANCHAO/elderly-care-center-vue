@@ -272,6 +272,31 @@ export default {
     handleExport() {
       // 导出逻辑
     },
+      /** 修改按钮操作 */
+      handleUpdate(row) {
+      this.reset();
+      let id;
+      if (row && row.id) {
+        id = row.id;
+      } else if (this.ids.length === 1) {
+        id = this.ids[0];
+      } else {
+        this.$modal.msgError("请选择一条要修改的数据！");
+        return;
+      }
+      // 模拟API请求
+      setTimeout(() => {
+        const clientToUpdate = this.clientList.find(client => client.id === id);
+        if (clientToUpdate) {
+          // 深拷贝找到的要修改的数据到表单，避免直接引用导致意外修改原数据
+          this.form = JSON.parse(JSON.stringify(clientToUpdate));
+          this.open = true;
+          this.title = "修改入住登记"; // Set title for updating
+        } else {
+          this.$modal.msgError("未找到对应要修改的数据，请刷新页面后重试！");
+        }
+      }, 500);
+    },
     handlePageChange(pageNum) {
       this.queryParams.pageNum = pageNum;
       this.handlePagination(); // 重新计算分页数据
