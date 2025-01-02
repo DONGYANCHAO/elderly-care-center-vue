@@ -102,8 +102,6 @@
         layout="total, sizes, prev, pager, next, jumper" />
     </el-card>
 
-
-
     <!-- 页面修改对话框 -->
     <el-dialog destroy-on-close v-model="isVisibility" :title="dialogStatus == 1 ? '床位互换' : '信息修改'" width="500">
       <el-form :inline="true" :model="newList" class="demo-form-inline">
@@ -116,31 +114,15 @@
             <el-option v-for="item in SexKV" :key="item.label" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
-        <el-form-item prop="newFloorNo" :style="{
-          display: dialogStatus !== 1 ? 'none' : '',
-        }" label="新房号/床号">
-          <el-cascader v-model="changedRoom" :options="roomsTree" :props="CascaderProps" clearable @change="() => {
-            emit('update:value', {
-              newRoomNo: changedRoom[0],
-              newBedNo: changedRoom[1]
-            })
-            newList.newRoomNo = changedRoom[0]
-            newList.newBedNo = changedRoom[1]
-          }">
-            <template #default="{ data }">
-              <span>{{ data.label }}</span>
-              <span v-if="data.children && (data.status === '' || data.status === null)"> ({{ data.children.length }})
-              </span>
-              <span v-else>
-                {{ data.status ? '(有人)' : '(空闲)' }}
-              </span>
-            </template>
-          </el-cascader>
+        <el-form-item prop="newRoomNo" label="新房号/床号">
+          <el-select v-model="selectedRoom" placeholder="请选择空闲房间和床位" @change="handleChangeRoom" class="checkout-select">
+            <el-option v-for="room in freeRoomList" :key="room.id"
+              :label="`${room.floorNo}-${room.roomNo}-${room.bedNo}`" :value="room.id" />
+          </el-select>
         </el-form-item>
         <el-form-item prop="startDate" label="起始日期">
-          <el-date-picker v-model="newList.startDate" type="date" placeholder="起始日期" size="small" @change="() => {
-            console.log(model.newList)
-          }" :readonly="dialogStatus == 1" />
+          <el-date-picker v-model="newList.startDate" type="date" placeholder="起始日期" size="small"
+            :readonly="dialogStatus == 1" />
         </el-form-item>
         <el-form-item prop="endDate" label="结束日期">
           <el-date-picker v-model="newList.endDate" type="date" placeholder="结束日期" size="small"
@@ -149,23 +131,14 @@
       </el-form>
       <template #footer>
         <div class="dialog-footer">
-          <el-button @click="model.isVisibility = false">取消</el-button>
-          <el-button type="primary" @click="async () => {
-            newList.endDate = new Date(newList.endDate).toLocaleDateString().replaceAll('/', '-')
-            newList.startDate = new Date(newList.startDate).toLocaleDateString().replaceAll('/', '-')
-            console.log('changedRoom', changedRoom)
-            newList.newRoomNo = changedRoom[0]
-            newList.newBedNo = changedRoom[1]
-            console.log(changedRoom[0])
-            emit('update:submit', changedRoom)
-            changedRoom.value = []
-            model.isVisibility = false
-          }">
+          <el-button @click="isVisibility = false">取消</el-button>
+          <el-button type="primary" @click="handleUpdateBedDetails">
             确定
           </el-button>
         </div>
       </template>
     </el-dialog>
+
   </div>
 </template>
 
@@ -173,15 +146,13 @@
 import { onMounted, ref, reactive, watch, computed } from 'vue'
 import { ElInput, ElMessage, ElLoading } from 'element-plus'
 import axios from 'axios'
-
+import { debounce } from 'lodash'
 
 defineOptions({
   name: 'BedManage'
 })
 
-// const editCascaderVisible = ref(true)
 const bedList = ref([])
-
 const bedInfo = reactive({
   current: 1,
   pageSize: 10,
@@ -223,15 +194,31 @@ let newList = ref({
 })
 
 const changedRoom = ref([])
+const selectedRoom = ref('')
 
-// Cascader 级联选择器 Child options expand when hovered
 const CascaderProps = {
   expandTrigger: 'hover'
 }
 
 const roomsTree = ref([])
+const freeRoomList = ref([
+  { id: 1, floorNo: '606', roomNo: '1001', bedNo: '2' },
+  { id: 2, floorNo: '606', roomNo: '1002', bedNo: '1' },
+  { id: 3, floorNo: '606', roomNo: '1003', bedNo: '1' },
+  { id: 4, floorNo: '606', roomNo: '1005', bedNo: '1' },
+  { id: 5, floorNo: '606', roomNo: '1006', bedNo: '1' },
+  { id: 6, floorNo: '606', roomNo: '1007', bedNo: '1' },
+  { id: 7, floorNo: '606', roomNo: '1007', bedNo: '2' },
+  { id: 8, floorNo: '606', roomNo: '1008', bedNo: '1' },
+  { id: 9, floorNo: '606', roomNo: '1009', bedNo: '1' },
+  { id: 10, floorNo: '606', roomNo: '1009', bedNo: '2' },
+  { id: 11, floorNo: '606', roomNo: '1010', bedNo: '2' },
+  { id: 12, floorNo: '606', roomNo: '1011', bedNo: '1' },
+  { id: 13, floorNo: '606', roomNo: '1012', bedNo: '1' },
+  { id: 14, floorNo: '606', roomNo: '1007', bedNo: '1' },
+  { id: 15, floorNo: '606', roomNo: '1007', bedNo: '1' },
+])
 
-// 获取日期范围
 function getDateRange(days) {
   const end = new Date()
   const start = new Date()
@@ -239,7 +226,6 @@ function getDateRange(days) {
   return [start, end]
 }
 
-// 清空日期
 const clearDate = async () => {
   date.value = []
   bedInfo.startDate = ''
@@ -247,13 +233,11 @@ const clearDate = async () => {
   await handleQuery()
 }
 
-// 侦听日期变化
 watch(date, (newDate) => {
   bedInfo.startDate = newDate?.[0] ? new Date(newDate[0]).toISOString() : ''
   bedInfo.endDate = newDate?.[1] ? new Date(newDate[1]).toISOString() : ''
 })
 
-// 组件加载完成
 onMounted(async () => {
   window.addEventListener('keydown', (e) => {
     if (e.key === 'PageUp') {
@@ -266,44 +250,11 @@ onMounted(async () => {
     }
   })
 
-  // 手动设置假数据
-  // bedList.value = [
-  //   // {
-  //   //   id: 1,
-  //   //   customer: '张三',
-  //   //   sex: 1,
-  //   //   bedDetails: 'A区101',
-  //   //   startDate: '2023-10-01T00:00:00Z',
-  //   //   endDate: '2023-10-10T00:00:00Z'
-  //   // },
-  //   // {
-  //   //   id: 2,
-  //   //   customer: '李四',
-  //   //   sex: 0,
-  //   //   bedDetails: 'B区202',
-  //   //   startDate: '2023-10-05T00:00:00Z',
-  //   //   endDate: '2023-10-15T00:00:00Z'
-  //   // },
-  //   // {
-  //   //   id: 3,
-  //   //   customer: '王五',
-  //   //   sex: 1,
-  //   //   bedDetails: 'C区303',
-  //   //   startDate: '2023-10-10T00:00:00Z',
-  //   //   endDate: '2023-10-20T00:00:00Z'
-  //   // }
-  // ]
-  // total.value = bedList.value.length
-
-  // 注释掉从后端获取数据的调用
   await getBedDetails()
-  // await fetchRooms()
+  await fetchRooms()
 })
 
-
-
-// 获取床位详情
-async function getBedDetails() {
+const getBedDetails = async () => {
   const loading = ElLoading.service({
     target: document.body,
     text: '正在加载床位详情，请稍候...'
@@ -321,9 +272,8 @@ async function getBedDetails() {
     const response = await fetch(`${url}?${params}`)
     const res = await response.json()
     if (res.code === 200) {
-      console.log(res.data)
       bedList.value = res.data
-      total.value = bedList.value.length // 假设后端返回 total 字段
+      total.value = res.total // 假设后端返回 total 字段
     } else {
       ElMessage.error('获取床位详情失败')
     }
@@ -335,105 +285,60 @@ async function getBedDetails() {
   }
 }
 
-// 获取所有房间信息
-async function fetchRooms() {
+const fetchRooms = async () => {
   try {
     const response = await axios.get('http://localhost:9000/room/getAllRooms');
 
-    console.log('Rooms Data:', response.data); // 添加日志输出
     if (Array.isArray(response.data.data)) {
       roomsTree.value = JSON.parse(JSON.stringify(response.data.data));
-      console.log(roomsTree.value)
     } else {
       ElMessage.error('返回数据格式错误，期望为数组');
       roomsTree.value = [];
     }
-
-
   } catch (error) {
     console.error('获取所有房间信息失败:', error);
     ElMessage.error('获取所有房间信息失败，请稍后再试');
   }
 }
 
-// 搜索页面查询
-const search = async () => {
-  // 构建请求参数
-  const params = {
-    customer: bedInfo.customer,
-    startDate: date.value ? date.value[0] : '',
-    endDate: date.value ? date.value[1] : '',
-    sex: bedInfo.sex,
-    usingOrHistory: bedInfo.usingOrHistory
-  };
-
-  // 发送 AJAX 请求
-  try {
-    const response = await axios.get('http://localhost:9000/room/findBedDetails', { params });
-    console.log('Response Data:', response.data);
-    if (response.data.code === 200) {
-      bedList.value = response.data.data;
-      console.log(bedList.value)
-      total.value = response.data.length;
-    } else {
-      ElMessage.error('搜索失败');
-    }
-  } catch (error) {
-    console.error('搜索失败:', error);
-    ElMessage.error('搜索失败，请稍后再试');
-  }
-};
-
-
-
-// 搜索页面查询
 const handleQuery = async (resetPage = true) => {
   if (resetPage) {
     bedInfo.current = 1
   }
-  // await getBedDetails()
+  await getBedDetails()
 }
 
-// 防抖处理
-// const debouncedHandleQuery = debounce(handleQuery, 300)
+const debouncedHandleQuery = debounce(handleQuery, 300)
 
-// 当前页数改变
 const handleCurrentChange = (newPage) => {
   bedInfo.current = newPage
   handleQuery(false) // 不重置页码
 }
 
-// 选择变化
 const handleSelectionChange = (val) => {
   multipleSelection.value = val
 }
 
-// 清除全选
 const clearSelection = () => {
   multipleTableRef.value.clearSelection()
 }
 
-// 删除床位
 const deleteOne = async (row) => {
-  console.log(row.id)
-  axios.delete('http://localhost:9000/room/deleteBed', {
-    params: {
-      id: row.id
-    }
-  }).then(res => {
-    if (res.data.code === 200) {
+  try {
+    const response = await axios.delete(`http://localhost:9000/room/deleteRoom?id=${row.id}`);
+    const res = response.data;
+    if (res.code === 200) {
       ElMessage.success('删除成功');
       getBedDetails();
     } else {
       ElMessage.error(res.msg);
     }
-  })
-  getBedDetails()
+  } catch (error) {
+    console.error('删除床位失败:', error);
+    ElMessage.error('删除床位失败，请稍后再试');
+  }
 }
 
-
-
-// 床位调换
 const changeBed = async (scope) => {
   dialogStatus.value = 1
   isVisibility.value = true
@@ -446,9 +351,8 @@ const changeBed = async (scope) => {
     startDate: scope.row.startDate,
     endDate: scope.row.endDate
   }
-
 }
-const freeRoomList = ref([])
+
 const change = async (scope) => {
   dialogStatus.value = 2
   isVisibility.value = true
@@ -464,30 +368,75 @@ const change = async (scope) => {
   }
 }
 
-
-
-
 const isVisibility = ref(false)
 const dialogStatus = ref(1)
 
+const reqChangeBed = async () => {
+  try {
+    const response = await axios.get('http://localhost:9000/room/findFreeRoom');
+    const res = response.data;
+    if (res.code === 200) {
+      freeRoomList.value = res.data.data
+    }
+  } catch (error) {
+    console.error('获取空闲房间失败:', error);
+    ElMessage.error('获取空闲房间失败，请稍后再试');
+  }
+}
 
-// 计算分页后的列表
+const reqUpdateBedDetails = async (data) => {
+  try {
+    const response = await axios.post('http://localhost:9000/bed/update', data);
+    const res = response.data;
+    if (res.code === 200) {
+      ElMessage.success('更新成功');
+      getBedDetails();
+      isVisibility.value = false
+    } else {
+      ElMessage.error(res.msg);
+    }
+  } catch (error) {
+    console.error('更新床位详情失败:', error);
+    ElMessage.error('更新床位详情失败，请稍后再试');
+  }
+}
+
 const paginatedBedList = computed(() => {
   const start = (bedInfo.current - 1) * bedInfo.pageSize
   const end = start + bedInfo.pageSize
   return bedList.value.slice(start, end)
 })
 
-// 重置表单
 const resetForm = () => {
   bedInfo.customer = ''
   bedInfo.sex = ''
   date.value = []
   bedInfo.startDate = ''
   bedInfo.endDate = ''
-  getBedDetails()
+  handleQuery()
+}
+
+const handleChangeRoom = (roomId) => {
+  const selectedRoomData = freeRoomList.value.find(room => room.id === roomId);
+  if (selectedRoomData) {
+    newList.value.newFloorNo = selectedRoomData.floorNo;
+    newList.value.newRoomNo = selectedRoomData.roomNo;
+    newList.value.newBedNo = selectedRoomData.bedNo;
+  }
+}
+
+const handleUpdateBedDetails = async () => {
+  try {
+    newList.value.startDate = new Date(newList.value.startDate).toLocaleDateString().replaceAll('/', '-')
+    newList.value.endDate = new Date(newList.value.endDate).toLocaleDateString().replaceAll('/', '-')
+    await reqUpdateBedDetails(newList.value)
+  } catch (error) {
+    console.error('更新床位详情失败:', error);
+    ElMessage.error('更新床位详情失败，请稍后再试');
+  }
 }
 </script>
+
 
 <style lang="css" scoped>
 .CheckOutContainer {
@@ -525,5 +474,8 @@ const resetForm = () => {
 
 .hidden-sm-and-down {
   text-align: center;
+}
+.checkout-select {
+  width: 200px;
 }
 </style>

@@ -36,10 +36,10 @@
               <span>床位管理</span>
             </template>
             <el-menu-item-group>
-                <el-menu-item index="/badview" :class="{ 'is-active': $route.path === '/badview' }">床位示意图</el-menu-item>
+                <el-menu-item index="/bedview" :class="{ 'is-active': $route.path === '/badview' }">床位示意图</el-menu-item>
             </el-menu-item-group>
             <el-menu-item-group>
-                <el-menu-item index="/badcontroller" :class="{ 'is-active': $route.path === '/badcontroller' }">床位管理</el-menu-item>
+                <el-menu-item index="/bedcontroller" :class="{ 'is-active': $route.path === '/badcontroller' }">床位管理</el-menu-item>
             </el-menu-item-group>
           </el-sub-menu>
           <el-sub-menu index="3">
